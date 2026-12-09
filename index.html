@@ -40,7 +40,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.app{max-width:7
 <section class="page" id="page-debts"><div class="heading">مانده و صف انتظار</div><div class="section-title">درخواست‌های صف انتظار</div><div id="queueList"></div><div class="divider"></div><div class="section-title">مانده حساب مشتریان</div><div class="stats" id="debtStats"></div><div id="debtorList"></div></section>
 <section class="page" id="page-customers"><div class="heading">مشتریان</div><div class="actions" style="margin-bottom:10px"><button class="btn" id="allCustomersBtn">همه مشتریان</button><button class="btn secondary" id="onlyDebtorsBtn">فقط بدهکاران</button></div><input class="search" id="customerFilter" placeholder="جستجو بر اساس نام یا شماره تماس"><div style="height:10px"></div><div id="customerList"></div></section>
 <section class="page" id="page-reports"><div class="heading">گزارشات</div><div class="card"><div class="field"><label>از تاریخ</label><input type="date" id="fromDate"></div><div class="field"><label>تا تاریخ</label><input type="date" id="toDate"></div><div class="actions"><button class="btn" id="applyReport">اعمال فیلتر</button><button class="btn secondary" id="clearReport">پاک کردن</button></div><label style="display:block;margin-top:12px"><input type="checkbox" id="showCancelled" checked> احتساب و نمایش مشتریان انصراف‌داده</label></div><div id="reportResults"></div></section>
-<section class="page" id="page-settings"><div class="heading">تنظیمات</div><div class="card"><div class="section-title">وضعیت پایگاه داده</div><div id="dbStatus" class="hint">در حال بررسی...</div><div id="storageInfo" class="hint" style="margin-top:7px"></div><div id="lastBackup" class="hint" style="margin-top:7px"></div></div><div class="card"><div class="section-title">مدیریت اطلاعات</div><button class="btn secondary full" id="goSnapshots">نقطه بازیابی</button><button class="btn secondary full" style="margin-top:8px" id="goLogs">تاریخچه فعالیت‌ها</button><button class="btn full" style="margin-top:8px" id="exportBackup">تهیه پشتیبان</button><div class="field" style="margin-top:13px"><label>انتخاب فایل پشتیبان</label><input type="file" id="importFile" accept="application/json,.json"></div><button class="btn secondary full" id="importBackup">بازیابی پشتیبان</button><button class="btn secondary full" style="margin-top:8px" id="manualSnapshot">ایجاد نقطه بازیابی دستی</button><div id="snapshotList" style="margin-top:12px"></div></div><div id="activityList"></div></section>
+<section class="page" id="page-settings"><div class="heading">تنظیمات</div><div class="card" data-build-version="6.0"><div class="section-title">نسخه برنامه</div><div class="row"><b>نسخه ۶.۰</b><span class="badge">ساخت: ۲۰۲۶/۱۲/۱۰</span></div></div><div class="card"><div class="section-title">وضعیت پایگاه داده</div><div id="dbStatus" class="hint">در حال بررسی...</div><div id="storageInfo" class="hint" style="margin-top:7px"></div><div id="lastBackup" class="hint" style="margin-top:7px"></div></div><div class="card"><div class="section-title">مدیریت اطلاعات</div><button class="btn secondary full" id="goSnapshots">نقطه بازیابی</button><button class="btn secondary full" style="margin-top:8px" id="goLogs">تاریخچه فعالیت‌ها</button><button class="btn full" style="margin-top:8px" id="exportBackup">تهیه پشتیبان</button><div class="field" style="margin-top:13px"><label>انتخاب فایل پشتیبان</label><input type="file" id="importFile" accept="application/json,.json"></div><button class="btn secondary full" id="importBackup">بازیابی پشتیبان</button><button class="btn secondary full" style="margin-top:8px" id="manualSnapshot">ایجاد نقطه بازیابی دستی</button><div id="snapshotList" style="margin-top:12px"></div></div><div id="activityList"></div></section>
 </main>
 </div>
 <div class="stickyAction" id="stickyAction"><button class="btn" id="submitRequest" type="button">ثبت درخواست</button></div>
@@ -285,6 +285,258 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&liveRefre
 // default landing page
 switchPage("daily",true);renderDaily();
 init().then(()=>{liveRefreshReady=true;renderDaily()});
+
+/* v6: request-specific payment workflow, editable payment history, release metadata */
+const V6_BUILD = { version: '6.0', date: '2026-12-10' };
+
+function v6RequestNet(r) {
+  if (!r || r.total == null || r.total === '') return null;
+  return Math.max(0, Number(r.total || 0) - Number(r.discount || 0));
+}
+async function v6ValidRequestPayments(requestId) {
+  const all = await getAll('payments');
+  return all.filter(p => p.requestId === requestId && !p.deletedAt && !p.voidedAt);
+}
+async function v6RequestBalance(request) {
+  const net = v6RequestNet(request);
+  if (net == null) return null;
+  const ps = await v6ValidRequestPayments(request.id);
+  return Math.max(0, net - ps.reduce((s,p) => s + Number(p.amount || 0), 0));
+}
+function v6LocalDateTime(value) {
+  const d = value ? new Date(value) : new Date();
+  const pad = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function v6DateFromInput(value) {
+  const d = new Date(value);
+  if (!value || Number.isNaN(d.getTime())) throw new Error('تاریخ پرداخت معتبر نیست.');
+  return d.toISOString();
+}
+
+/* Request-specific payment screen. A partial payment is recorded as entered.
+   "تسویه شد" records the exact remaining request balance as a payment event. */
+paymentModal = function(c, requests, requestId = null, prefill = null) {
+  const req = requestId ? requests.find(r => r.id === requestId) : null;
+  const specific = !!req;
+  const title = specific ? `پرداخت درخواست: ${esc(req.description || req.type)}` : `پرداخت حساب ${esc(c.name)}`;
+  const requestOptions = requests.filter(r => !r.deletedAt).map(r =>
+    `<option value="${r.id}">${esc(r.type)} — ${esc(r.description || '').slice(0,55)}</option>`
+  ).join('');
+  modal(`<div class="paymentSticky">
+      <button class="btn secondary" id="closePay">بستن</button>
+      <button class="btn" id="savePayment">ثبت پرداخت</button>
+      <button class="btn success" id="settlePay">تسویه شد</button>
+    </div>
+    <div class="section-title">${title}</div>
+    ${specific ? `<div class="item"><div class="row"><span>مبلغ خالص درخواست</span><b id="payNet">در حال محاسبه...</b></div><div class="row" style="margin-top:7px"><span>پرداخت قبلی</span><b id="payAlready">—</b></div><div class="row" style="margin-top:7px"><span>مانده قابل پرداخت</span><b class="red" id="payDue">—</b></div></div>` : ''}
+    <div class="field"><label>مبلغ دریافتی (تومان)</label><input id="payAmount" class="money" inputmode="numeric" placeholder="مبلغ را وارد کنید"></div>
+    ${specific ? '' : `<div class="field"><label>بابت کدام مورد؟</label><select id="payFor"><option value="">حساب کلی مشتری</option>${requestOptions}</select></div>`}
+    <div class="field"><label>تاریخ و ساعت دریافت</label><input id="payDate" type="datetime-local" value="${v6LocalDateTime()}"></div>
+    <div class="field"><label>توضیحات (اختیاری)</label><input id="payNote" placeholder="توضیحات پرداخت"></div>
+    <div class="hint" id="payHint">${specific ? 'با ثبت پرداخت جزئی، مانده درخواست باقی می‌ماند. با «تسویه شد»، کل مانده باقی‌مانده به‌عنوان پرداخت ثبت می‌شود.' : 'پرداخت حساب کلی به‌عنوان پرداخت مشتری ثبت می‌شود؛ برای تسویه دقیق یک درخواست، از دکمه پرداخت همان درخواست استفاده کنید.'}</div>`);
+  const amountEl = $('payAmount');
+  const getTarget = () => specific ? req.id : ($('payFor').value || null);
+  const closeToFile = () => openCustomer(c.id);
+  $('closePay').onclick = closeToFile;
+  if (!specific && requestId) $('payFor').value = requestId;
+  if (prefill != null) amountEl.value = Number(prefill).toLocaleString('en-US');
+  amountEl.oninput = () => formatMoney(amountEl);
+
+  let currentDue = null;
+  const refreshDue = async () => {
+    if (!specific) return;
+    const latest = await getOne('requests', req.id);
+    if (!latest || latest.total == null) {
+      currentDue = null;
+      $('payNet').textContent = 'تعیین نشده';
+      $('payAlready').textContent = '—';
+      $('payDue').textContent = 'تعیین نشده';
+      $('settlePay').disabled = true;
+      return;
+    }
+    const net = v6RequestNet(latest);
+    const ps = await v6ValidRequestPayments(req.id);
+    const paid = ps.reduce((s,p) => s + Number(p.amount || 0), 0);
+    currentDue = Math.max(0, net - paid);
+    $('payNet').textContent = money(net);
+    $('payAlready').textContent = money(paid);
+    $('payDue').textContent = money(currentDue);
+    $('settlePay').disabled = currentDue <= 0;
+  };
+  if (specific) refreshDue().catch(e => toast('محاسبه مانده ناموفق بود: ' + e.message));
+
+  const persistPayment = async amount => {
+    const target = getTarget();
+    if (!Number.isFinite(amount) || amount <= 0) throw new Error('مبلغ دریافتی را وارد کنید.');
+    if (specific) {
+      const latest = await getOne('requests', req.id);
+      if (!latest || latest.total == null) throw new Error('مبلغی برای این درخواست تعیین نشده است.');
+      const due = await v6RequestBalance(latest);
+      if (due == null || due <= 0) throw new Error('این درخواست قبلاً تسویه شده است.');
+      if (amount > due) throw new Error('مبلغ دریافتی از مانده درخواست بیشتر است.');
+    }
+    const p = {
+      id: uid(), customerId: c.id, requestId: target, amount,
+      note: $('payNote').value.trim(), createdAt: v6DateFromInput($('payDate').value),
+      deletedAt: null, voidedAt: null
+    };
+    await snapshot('پیش از ثبت پرداخت');
+    await writeAtomic(['payments','logs'], t => {
+      t.objectStore('payments').add(p);
+      const reqName = target ? (requests.find(r => r.id === target)?.description || 'درخواست') : 'حساب کلی مشتری';
+      t.objectStore('logs').add(logObj('payment_created','payment',p.id,
+        `ثبت پرداخت ${money(amount)} بابت ${target ? 'درخواست: '+reqName : 'حساب کلی مشتری'}`, null, p));
+    });
+    await openCustomer(c.id);
+    toast('پرداخت ثبت شد.');
+  };
+
+  $('savePayment').onclick = async () => {
+    try {
+      await persistPayment(num(amountEl.value));
+    } catch (e) { toast('ثبت پرداخت ناموفق بود: ' + e.message); }
+  };
+  $('settlePay').onclick = async () => {
+    try {
+      if (!specific) {
+        toast('برای تسویه خودکار، پرداخت را از داخل همان درخواست باز کنید.');
+        return;
+      }
+      await refreshDue();
+      if (currentDue == null) { toast('مبلغی برای این درخواست تعیین نشده است.'); return; }
+      if (currentDue <= 0) { toast('این درخواست قبلاً تسویه شده است.'); return; }
+      amountEl.value = currentDue.toLocaleString('en-US');
+      // One explicit action: fill the received amount with the exact outstanding
+      // request balance and record it as a payment, so the request becomes settled.
+      if (!confirm(`مبلغ ${money(currentDue)} به‌عنوان دریافتی ثبت و این درخواست تسویه شود؟`)) return;
+      await persistPayment(currentDue);
+    } catch (e) { toast('تسویه ناموفق بود: ' + e.message); }
+  };
+};
+
+/* Add a payment editor to every active payment in the customer-file history.
+   Original payment rows are retained; edits are logged with before/after values. */
+async function v6EditPaymentModal(paymentId, customerId) {
+  const p = await getOne('payments', paymentId);
+  if (!p || p.deletedAt || p.voidedAt) { toast('این پرداخت فعال نیست و قابل ویرایش نیست.'); return; }
+  const customer = await getOne('customers', customerId);
+  if (!customer) return;
+  const requests = (await getAll('requests')).filter(r => r.customerId === customerId && !r.deletedAt);
+  modal(`<div class="paymentSticky">
+      <button class="btn secondary" id="cancelPaymentEdit">بستن</button>
+      <button class="btn" id="savePaymentEdit">ذخیره تغییرات</button>
+    </div>
+    <div class="section-title">ویرایش پرداخت</div>
+    <div class="field"><label>مبلغ دریافتی (تومان)</label><input id="editPayAmount" class="money" inputmode="numeric" value="${Number(p.amount || 0).toLocaleString('en-US')}"></div>
+    <div class="field"><label>بابت</label><select id="editPayFor"><option value="">حساب کلی مشتری</option>${requests.map(r => `<option value="${r.id}">${esc(r.type)} — ${esc(r.description || '').slice(0,55)}</option>`).join('')}</select></div>
+    <div class="field"><label>تاریخ و ساعت</label><input id="editPayDate" type="datetime-local" value="${v6LocalDateTime(p.createdAt)}"></div>
+    <div class="field"><label>توضیحات</label><input id="editPayNote" value="${esc(p.note || '')}"></div>`);
+  $('editPayFor').value = p.requestId || '';
+  $('editPayAmount').oninput = () => formatMoney($('editPayAmount'));
+  $('cancelPaymentEdit').onclick = () => openCustomer(customerId);
+  $('savePaymentEdit').onclick = async () => {
+    const amount = num($('editPayAmount').value);
+    if (!amount) { toast('مبلغ پرداخت باید بیشتر از صفر باشد.'); return; }
+    const target = $('editPayFor').value || null;
+    const after = {...p, amount, requestId: target, createdAt: v6DateFromInput($('editPayDate').value), note: $('editPayNote').value.trim(), updatedAt: now()};
+    try {
+      if (target) {
+        const targetRequest = await getOne('requests', target);
+        if (!targetRequest || targetRequest.customerId !== customerId) throw new Error('درخواست انتخاب‌شده متعلق به این مشتری نیست.');
+        if (targetRequest.total == null) throw new Error('برای درخواست انتخاب‌شده هنوز مبلغی تعیین نشده است.');
+        const others = (await getAll('payments')).filter(x => x.id !== p.id && x.requestId === target && !x.deletedAt && !x.voidedAt);
+        const dueBeforeThisPayment = Math.max(0, v6RequestNet(targetRequest) - others.reduce((s,x) => s + Number(x.amount || 0),0));
+        if (amount > dueBeforeThisPayment) throw new Error('مجموع پرداخت‌ها از مبلغ خالص درخواست بیشتر می‌شود.');
+      }
+      await snapshot('پیش از ویرایش پرداخت');
+      await writeAtomic(['payments','logs'], t => {
+        t.objectStore('payments').put(after);
+        t.objectStore('logs').add(logObj('payment_updated','payment',p.id,'ویرایش پرداخت '+money(p.amount)+' به '+money(amount),p,after));
+      });
+      await openCustomer(customerId);
+      toast('پرداخت ویرایش شد.');
+    } catch (e) { toast('ویرایش پرداخت ناموفق بود: ' + e.message); }
+  };
+}
+
+/* Keep the existing customer case behavior and append the edit action beside void. */
+const v6OpenCustomerBase = openCustomer;
+openCustomer = async function(id) {
+  await v6OpenCustomerBase(id);
+  $('modalRoot').querySelectorAll('[data-void-payment]').forEach(voidBtn => {
+    const item = voidBtn.closest('.item');
+    if (!item || item.querySelector('[data-edit-payment]')) return;
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'btn secondary small';
+    editBtn.dataset.editPayment = voidBtn.dataset.voidPayment;
+    editBtn.textContent = 'ویرایش پرداخت';
+    editBtn.style.marginTop = '7px';
+    voidBtn.parentElement.appendChild(editBtn);
+    editBtn.onclick = () => v6EditPaymentModal(editBtn.dataset.editPayment, id);
+  });
+};
+
+/* The editor's Payment action must use the current request-specific balance,
+   including discount and all valid payments, not a stale gross total. */
+const v6EditRequestBase = editRequestModal;
+editRequestModal = async function(id, cid) {
+  await v6EditRequestBase(id, cid);
+  const payBtn = $('payFromEditor');
+  if (payBtn) {
+    const updatePaymentButton = async () => {
+      const totalRaw = $('editTotal')?.value?.trim() || '';
+      const total = totalRaw ? num(totalRaw) : null;
+      const discount = num($('editDiscount')?.value || '');
+      if (total == null || total <= 0 || total - discount <= 0) {
+        payBtn.classList.add('pay-disabled-look');
+        payBtn.classList.remove('success');
+        payBtn.dataset.blocked = '1';
+      } else {
+        payBtn.classList.remove('pay-disabled-look');
+        payBtn.classList.add('success');
+        payBtn.dataset.blocked = '0';
+      }
+    };
+    $('editTotal')?.addEventListener('input', updatePaymentButton);
+    $('editDiscount')?.addEventListener('input', updatePaymentButton);
+    await updatePaymentButton();
+    payBtn.onclick = async () => {
+      const totalRaw = $('editTotal').value.trim();
+      if (!totalRaw) { toast('مبلغی تعیین نشده است'); return; }
+      const total = num(totalRaw), discount = num($('editDiscount').value);
+      if (total - discount <= 0) { toast('مبلغ خالص درخواست باید بیشتر از صفر باشد.'); return; }
+      const latest = await getOne('requests', id);
+      const currentTotal = latest?.total == null ? null : Number(latest.total);
+      const currentDiscount = Number(latest?.discount || 0);
+      // Do not pay against unsaved values: save the edited request first, then open payment.
+      if (currentTotal !== total || currentDiscount !== discount) {
+        toast('ابتدا مبلغ و تخفیف را با دکمه ذخیره ثبت کنید؛ سپس پرداخت را انجام دهید.');
+        return;
+      }
+      const due = await v6RequestBalance(latest);
+      if (due == null) { toast('مبلغی تعیین نشده است'); return; }
+      if (due <= 0) { toast('این درخواست قبلاً تسویه شده است.'); return; }
+      const customer = await getOne('customers', cid);
+      const allRequests = (await getAll('requests')).filter(r => r.customerId === cid && !r.deletedAt);
+      paymentModal(customer, allRequests, id, due);
+    };
+  }
+};
+
+/* Settings build stamp is deliberately visible in the page itself. */
+const settingsHeading = $('page-settings')?.querySelector('.heading');
+if (settingsHeading && !settingsHeading.nextElementSibling?.querySelector('[data-build-version]')) {
+  const stamp = document.createElement('div');
+  stamp.className = 'card';
+  stamp.innerHTML = `<div class="row"><b>نسخه برنامه ${V6_BUILD.version}</b><span class="badge">تاریخ ساخت ${V6_BUILD.date}</span></div>`;
+  stamp.dataset.buildVersion = V6_BUILD.version;
+  settingsHeading.insertAdjacentElement('afterend', stamp);
+}
+
+/* Versioned cache name; keep IndexedDB database name/schema unchanged. */
+
 })();
 </script>
 </body></html>
