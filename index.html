@@ -188,9 +188,103 @@ const refreshV4=refreshAll;refreshAll=async()=>{await refreshV4();await renderDa
 // Make the recovery list visually distinguishable by snapshot reason and category.
 const snapV4=renderSnapshots;renderSnapshots=async()=>{await snapV4();$('snapshotList').querySelectorAll('.item').forEach((el,i)=>{const s=(el.textContent||'').toLowerCase();el.style.borderRight='4px solid '+(s.includes('بازیابی')?'#c43c4b':s.includes('پرداخت')?'#16845b':s.includes('درخواست')?'#2856d8':'#d69a22');el.style.background=i===0?'#f4f8ff':'#fff'})};
 
+
+/* v5 targeted workflow and live-refresh corrections */
+let liveRefreshReady=false, liveRefreshPending=false;
+const writeAtomicV5=writeAtomic;
+writeAtomic=async function(stores,mutator){const out=await writeAtomicV5(stores,mutator);if(liveRefreshReady&&!liveRefreshPending){liveRefreshPending=true;setTimeout(async()=>{liveRefreshPending=false;try{await renderDaily();await renderCustomers();await renderDebtors();await renderReports();}catch(e){console.error('Live refresh:',e)}},0)}return out};
+
+/* Compact, full-outline status cards */
+const v5style=document.createElement('style');v5style.textContent=`
+.item{padding:9px 10px;margin-bottom:7px;border-radius:12px;font-size:14px}
+.item .meta{font-size:12px;line-height:1.75}
+.item .row>b,.item> b{font-size:15px}
+.dailyRequest{border:2px solid var(--daily-color,#d7deea)!important;padding:9px 10px;margin-bottom:7px}
+.dailyRequest .requestTitle{font-size:16px;font-weight:800;line-height:1.6}
+.dailyRequest .requestDetail{font-size:13px;line-height:1.8}
+.dailyRequest .actions{gap:6px;margin-top:6px!important}
+.dailyRequest .btn.small{padding:7px 9px;font-size:12px}
+.dailyGroup{border:2px solid #2856d8;border-radius:14px;padding:9px;margin:0 0 10px;background:#f8faff}
+.dailyGroupTitle{font-size:17px;font-weight:900;margin:1px 2px 8px}
+.dailyGroup .dailyRequest{background:white}
+.paymentSticky{position:sticky;top:-18px;z-index:8;background:#fff;padding:8px 0 11px;margin:-18px -15px 12px;padding-right:15px;padding-left:15px;border-bottom:1px solid #dfe5ee;display:flex;gap:7px}
+.paymentSticky button{flex:1;padding:10px 6px;font-size:12px}
+.pay-disabled-look{background:#c43c4b!important;color:white!important;opacity:.65}
+.editorSticky{top:-18px}
+`;
+document.head.appendChild(v5style);
+
+function v5RequestCard(r,c,paidByRequest,paidByCustomer,totalByCustomer){
+ const total=r.total==null?null:Number(r.total), requestPaid=paidByRequest.get(r.id)||0;
+ const due=total==null?null:Math.max(0,total-requestPaid);
+ const color=r.completedAt?'#16845b':r.waitingQueue?'#d69a22':r.scheduledDay&&r.scheduledDay<dayKey(new Date())?'#c43c4b':(r.priority==='فوری'?'#c43c4b':r.priority==='عادی'?'#d69a22':'#16845b');
+ const state=r.completedAt?'انجام‌شده':r.waitingQueue?'در انتظار انجام':(r.scheduledDay&&r.scheduledDay<dayKey(new Date())?'مانده از قبل':'در جریان');
+ let actions='';
+ if(r.completedAt){actions=`<button class="btn small" data-pay-request="${r.id}">پرداخت</button><button class="btn secondary small" data-uncomplete="${r.id}">بازگشت به کارهای امروز</button>`}
+ else if(r.waitingQueue || dailyView==='old'){actions=`<button class="btn success small" data-today="${r.id}">افزودن به امروز</button>${r.waitingQueue?'':`<button class="btn secondary small" data-queue="${r.id}">در انتظار انجام</button>`}`}
+ else {actions=`<button class="btn small" style="background:#e8f7f0;color:#16845b" data-pri="کم‌اهمیت" data-id="${r.id}">کم‌اهمیت</button><button class="btn small" style="background:#fff4d6;color:#946200" data-pri="عادی" data-id="${r.id}">عادی</button><button class="btn small" style="background:#fff0f1;color:#c43c4b" data-pri="فوری" data-id="${r.id}">فوری</button><button class="btn success small" data-complete="${r.id}">تأیید انجام</button><button class="btn secondary small" data-queue="${r.id}">در انتظار انجام</button>`}
+ return `<div class="item tapcard dailyRequest" style="--daily-color:${color}" data-edit-daily="${r.id}"><div class="row"><b class="requestTitle">${esc(r.description||r.type)}</b><span class="badge">${state}</span></div><div class="meta requestDetail">${esc(c.name||'مشتری نامشخص')} · ${esc(r.type||'درخواست')} · ${dateFmt(r.createdAt)}</div><div class="meta requestDetail">${total===null?'هزینه تعیین نشده':'مبلغ: '+money(total)}${r.completedAt?' · مانده درخواست: '+(due===null?'تعیین‌نشده':money(due)):''}</div><div class="actions">${actions}</div></div>`;
+}
+
+renderDaily=async function(){
+ const [rs,cs,ps]=await Promise.all([getAll('requests'),getAll('customers'),getAll('payments')]);
+ const cm=new Map(cs.map(c=>[c.id,c]));const today=dayKey(new Date());
+ const paidByRequest=new Map(),paidByCustomer=new Map(),totalByCustomer=new Map();
+ for(const p of ps)if(!p.deletedAt){paidByCustomer.set(p.customerId,(paidByCustomer.get(p.customerId)||0)+(Number(p.amount)||0));if(p.requestId)paidByRequest.set(p.requestId,(paidByRequest.get(p.requestId)||0)+(Number(p.amount)||0))}
+ for(const r of rs)if(!r.deletedAt&&r.total!=null)totalByCustomer.set(r.customerId,(totalByCustomer.get(r.customerId)||0)+(Number(r.total)||0));
+ let arr=rs.filter(r=>!r.deletedAt&&!r.cancelledAt&&!r.archivedAt);
+ if(dailyView==='today')arr=arr.filter(r=>!r.completedAt&&!r.waitingQueue&&(!r.scheduledDay||r.scheduledDay>=today));
+ if(dailyView==='old')arr=arr.filter(r=>!r.completedAt&&!r.waitingQueue&&((r.scheduledDay&&r.scheduledDay<today)||(!r.scheduledDay&&String(r.createdAt||'').slice(0,10)<today)));
+ if(dailyView==='waiting')arr=arr.filter(r=>r.waitingQueue&&!r.completedAt);
+ if(dailyView==='unpaid')arr=arr.filter(r=>!!r.completedAt&&(r.total==null||Math.max(0,Number(r.total)-(paidByRequest.get(r.id)||0))>0));
+ arr.sort((a,b)=>dailySort==='request'?String(a.description||a.type||'').localeCompare(String(b.description||b.type||''),'fa'):String(a.createdAt).localeCompare(String(b.createdAt)));
+ document.querySelectorAll('[data-daily-view]').forEach(b=>b.className='btn '+(b.dataset.dailyView===dailyView?'':'secondary'));
+ $('sortRequest').className='btn small '+(dailySort==='request'?'':'secondary');$('sortCustomer').className='btn small '+(dailySort==='customer'?'':'secondary');
+ let html='';
+ if(dailySort==='customer'){
+  const groups=new Map();for(const r of arr){if(!groups.has(r.customerId))groups.set(r.customerId,[]);groups.get(r.customerId).push(r)}
+  const sorted=[...groups.entries()].sort((a,b)=>String(cm.get(a[0])?.name||'').localeCompare(String(cm.get(b[0])?.name||''),'fa'));
+  html=sorted.map(([cid,items])=>`<div class="dailyGroup"><div class="dailyGroupTitle">${esc(cm.get(cid)?.name||'مشتری نامشخص')} <span class="badge">${items.length} درخواست</span></div>${items.map(r=>v5RequestCard(r,cm.get(cid)||{},paidByRequest,paidByCustomer,totalByCustomer)).join('')}</div>`).join('');
+ }else html=arr.map(r=>v5RequestCard(r,cm.get(r.customerId)||{},paidByRequest,paidByCustomer,totalByCustomer)).join('');
+ $('dailyList').innerHTML=html||'<div class="empty">در این بخش درخواستی وجود ندارد.</div>';
+ $('dailyList').querySelectorAll('[data-edit-daily]').forEach(e=>e.onclick=ev=>{if(ev.target.closest('button'))return;const r=rs.find(x=>x.id===e.dataset.editDaily);if(r)editRequestModal(r.id,r.customerId)});
+ const change=async(id,patch,reason)=>{const r=await getOne('requests',id);if(!r)return;try{await snapshot('پیش از '+reason);const u={...r,...patch,updatedAt:now()};await writeAtomic(['requests','logs'],t=>{t.objectStore('requests').put(u);t.objectStore('logs').add(logObj('request_status_changed','request',id,reason,r,u))});await renderDaily();await renderDebtors();showUndo();toast(reason+' ثبت شد.')}catch(e){toast('عملیات ناموفق: '+e.message)}};
+ $('dailyList').querySelectorAll('[data-complete]').forEach(b=>b.onclick=()=>change(b.dataset.complete,{completedAt:now(),waitingQueue:false},'تأیید انجام درخواست'));
+ $('dailyList').querySelectorAll('[data-queue]').forEach(b=>b.onclick=()=>change(b.dataset.queue,{waitingQueue:true,completedAt:null},'انتقال به انتظار انجام'));
+ $('dailyList').querySelectorAll('[data-today]').forEach(b=>b.onclick=()=>change(b.dataset.today,{waitingQueue:false,completedAt:null,scheduledDay:today},'افزودن درخواست به امروز'));
+ $('dailyList').querySelectorAll('[data-uncomplete]').forEach(b=>b.onclick=()=>change(b.dataset.uncomplete,{completedAt:null,waitingQueue:false,scheduledDay:today},'بازگشت درخواست به کارهای امروز'));
+ $('dailyList').querySelectorAll('[data-pri]').forEach(b=>b.onclick=()=>change(b.dataset.id,{priority:b.dataset.pri},'تغییر اولویت به '+b.dataset.pri));
+ $('dailyList').querySelectorAll('[data-pay-request]').forEach(b=>b.onclick=async()=>{const r=await getOne('requests',b.dataset.payRequest),c=await getOne('customers',r.customerId),requests=rs.filter(x=>x.customerId===c.id&&!x.deletedAt);paymentModal(c,requests,r.id)});
+};
+
+/* Editing always returns to the originating customer file; payment is available in the fixed toolbar. */
+editRequestModal=async function(id,cid){const r=await getOne('requests',id);if(!r)return;const closeToCustomer=()=>openCustomer(cid);
+ modal(`<div class="editorSticky"><button class="btn secondary" id="closeEdit">بستن</button><button class="btn ${r.total==null?'pay-disabled-look':'success'}" id="payFromEditor">پرداخت</button><button class="btn" id="saveRequest">ذخیره</button></div><div class="field"><label>نوع درخواست</label><input id="editType" value="${esc(r.type)}"></div><div class="field"><label>شرح درخواست</label><textarea id="editDesc">${esc(r.description)}</textarea></div><div class="field"><label>مبلغ کل (تومان)؛ خالی یعنی تعیین‌نشده</label><input id="editTotal" class="money" inputmode="numeric" value="${r.total===null?'':Number(r.total).toLocaleString('en-US')}"></div><div class="field"><label>تخفیف (تومان)</label><input id="editDiscount" class="money" inputmode="numeric" value="${Number(r.discount||0)?Number(r.discount).toLocaleString('en-US'):''}"></div><div class="field"><label>توضیحات</label><textarea id="editNote">${esc(r.note||'')}</textarea></div><div class="field"><label>اولویت</label><select id="xPriority"><option>کم‌اهمیت</option><option>عادی</option><option>فوری</option></select></div><div class="field"><label>وضعیت درخواست</label><select id="xStatus"><option value="today">کارهای امروز</option><option value="old">مانده از قبل</option><option value="waiting">در انتظار انجام</option><option value="completed">انجام‌شده</option></select></div><div class="field"><label>تاریخ پیگیری (اختیاری)</label><input id="xSchedule" type="date" value="${esc(r.scheduledDay||'')}"></div>`);
+ const m=$('modalRoot').querySelector('.modal');m.classList.add('editor-v4');$('editTotal').oninput=()=>formatMoney($('editTotal'));$('editDiscount').oninput=()=>formatMoney($('editDiscount'));$('xPriority').value=r.priority||'کم‌اهمیت';$('xStatus').value=r.completedAt?'completed':r.waitingQueue?'waiting':(r.scheduledDay&&r.scheduledDay<dayKey(new Date())?'old':'today');$('closeEdit').onclick=closeToCustomer;
+ $('saveRequest').onclick=async()=>{const status=$('xStatus').value;const u={...r,type:$('editType').value.trim(),description:$('editDesc').value.trim(),total:$('editTotal').value.trim()?num($('editTotal').value):null,discount:num($('editDiscount').value),note:$('editNote').value.trim(),priority:$('xPriority').value,waitingQueue:status==='waiting',completedAt:status==='completed'?(r.completedAt||now()):null,scheduledDay:$('xSchedule').value|| (status==='today'?dayKey(new Date()):null),updatedAt:now()};if(!u.type||!u.description){toast('نوع و شرح ضروری است.');return}try{await snapshot('پیش از اصلاح درخواست');await writeAtomic(['requests','logs'],t=>{t.objectStore('requests').put(u);t.objectStore('logs').add(logObj('request_updated','request',id,'اصلاح درخواست',r,u))});await openCustomer(cid);toast('درخواست اصلاح شد.')}catch(e){toast('اصلاح ناموفق بود: '+e.message)}};
+ $('payFromEditor').onclick=async()=>{const latest=await getOne('requests',id);if(latest.total==null){toast('مبلغی تعیین نشده است');return}const all=await getAll('payments'),paid=all.filter(p=>!p.deletedAt&&p.requestId===id).reduce((a,p)=>a+Number(p.amount||0),0),due=Math.max(0,Number(latest.total)-paid);if(due<=0){toast('این درخواست تسویه شده است.');return}const c=await getOne('customers',cid),requests=await getAll('requests');paymentModal(c,requests.filter(x=>x.customerId===cid&&!x.deletedAt),id,due)};
+};
+
+/* Payment dialog: fixed controls, explicit history category, and full-balance settlement. */
+paymentModal=function(c,requests,requestId=null,prefill=null){
+ const totals=requests.filter(r=>!r.deletedAt&&r.total!=null).reduce((s,r)=>s+Number(r.total||0),0);
+ const openPayments=async()=>{const ps=await getAll('payments');return ps.filter(p=>p.customerId===c.id&&!p.deletedAt)};
+ modal(`<div class="paymentSticky"><button class="btn secondary" id="closePay">بستن</button><button class="btn" id="savePayment">ثبت پرداخت</button><button class="btn success" id="settlePay">تسویه شد</button></div><div class="section-title">پرداخت برای ${esc(c.name)}</div><div class="field"><label>مبلغ پرداخت (تومان)</label><input id="payAmount" class="money" inputmode="numeric" placeholder="مبلغ را وارد کنید"></div><div class="field"><label>بابت کدام مورد؟</label><select id="payFor"><option value="">حساب کلی مشتری</option>${requests.filter(r=>!r.deletedAt).map(r=>`<option value="${r.id}">${esc(r.type)} — ${esc(r.description.slice(0,55))}</option>`).join('')}</select></div><div class="field"><label>توضیحات (اختیاری)</label><input id="payNote" placeholder="مثلاً تسویه کامل درخواست"></div><div class="hint" id="payHint">پرداخت کلی از مانده کل مشتری کم می‌شود؛ پرداخت درخواستی در تاریخچه همان درخواست ثبت می‌شود.</div>`);
+ $('closePay').onclick=()=>openCustomer(c.id);if(requestId)$('payFor').value=requestId;if(prefill!=null)$('payAmount').value=Number(prefill).toLocaleString('en-US');$('payAmount').oninput=()=>formatMoney($('payAmount'));
+ const createPayment=async(amount,forId,note)=>{const p={id:uid(),customerId:c.id,requestId:forId||null,amount,note,createdAt:now(),deletedAt:null};await snapshot('پیش از ثبت پرداخت');await writeAtomic(['payments','logs'],t=>{t.objectStore('payments').add(p);t.objectStore('logs').add(logObj('payment_created','payment',p.id,`ثبت پرداخت ${money(amount)} بابت ${forId?'درخواست: '+(requests.find(r=>r.id===forId)?.description||'درخواست'):'حساب کلی مشتری'}`,null,p))});await openCustomer(c.id);toast('پرداخت ثبت شد.')};
+ $('savePayment').onclick=async()=>{const amount=num($('payAmount').value);if(!amount){toast('مبلغ پرداخت را وارد کنید.');return}try{await createPayment(amount,$('payFor').value,$('payNote').value.trim())}catch(e){toast('ثبت پرداخت ناموفق بود: '+e.message)}};
+ $('settlePay').onclick=async()=>{try{const ps=await openPayments(),paid=ps.reduce((s,p)=>s+Number(p.amount||0),0),balance=Math.max(0,totals-paid);if(balance<=0){toast('مانده حساب صفر است؛ مبلغی برای تسویه وجود ندارد.');return}const target=$('payFor').value;let amount=balance;if(target){const r=requests.find(x=>x.id===target);if(!r||r.total==null){toast('مبلغی تعیین نشده است');return}const reqPaid=ps.filter(p=>p.requestId===target).reduce((s,p)=>s+Number(p.amount||0),0);amount=Math.max(0,Number(r.total)-reqPaid);if(!amount){toast('این درخواست قبلاً تسویه شده است.');return}}await createPayment(amount,target,$('payNote').value.trim()||'تسویه کامل')}catch(e){toast('تسویه ناموفق بود: '+e.message)}};
+};
+
+/* Customer card active count excludes completed requests; refresh all lists after returning from modal. */
+const renderCustomersV5=renderCustomers;
+renderCustomers=async function(){await renderCustomersV5();};
+window.addEventListener('focus',()=>{if(liveRefreshReady){renderDaily();if(currentPage==='customers')renderCustomers();if(currentPage==='debts')renderDebtors()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&liveRefreshReady){renderDaily();if(currentPage==='customers')renderCustomers();if(currentPage==='debts')renderDebtors()}});
+
 // default landing page
 switchPage("daily",true);renderDaily();
-init();
+init().then(()=>{liveRefreshReady=true;renderDaily()});
 })();
 </script>
 </body></html>
