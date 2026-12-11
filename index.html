@@ -1,542 +1,167 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f4f6fb">
-<meta name="description" content="دفتر حساب مشتریان و درخواست‌ها، قابل استفاده آفلاین">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="./icon-192.png">
-<title>دفتر حساب مشتریان</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>دفتر پیک</title>
 <style>
-:root{--bg:#f3f5fa;--panel:#fff;--ink:#172033;--muted:#778195;--line:#e2e7ef;--blue:#2856d8;--blueSoft:#edf2ff;--red:#c43c4b;--green:#16845b;--amber:#946200}
-*{box-sizing:border-box}html{scroll-behavior:auto}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,"Segoe UI",sans-serif;font-size:14px;padding:0 0 calc(86px + env(safe-area-inset-bottom));}
-button,input,textarea,select{font:inherit}button{cursor:pointer}.app{max-width:760px;margin:auto;min-height:100dvh}.main{padding:16px 13px 24px}.page{display:none}.page.active{display:block}.heading{font-size:21px;font-weight:800;margin:5px 2px 16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin-bottom:12px;box-shadow:0 5px 20px #17203308}.section-title{font-weight:800;margin-bottom:12px;font-size:15px}.hint,.smallnote{color:var(--muted);font-size:11px;line-height:1.9}.field{margin-bottom:12px}.field label{display:block;font-size:12px;color:#596579;margin:0 0 7px}.field input,.field textarea,.field select,.search{width:100%;border:1px solid #dce2eb;border-radius:12px;padding:13px;background:#fff;color:var(--ink);outline:none;min-height:47px}.field textarea{min-height:76px;resize:vertical}.field input:focus,.field textarea:focus,.search:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2856d81a}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.type{border:1px solid var(--line);background:#fff;border-radius:13px;padding:12px 7px;text-align:center;color:#465269;min-height:70px}.type .ico{font-size:21px;display:block;margin-bottom:5px}.type.selected{border:2px solid var(--blue);background:var(--blueSoft);color:var(--blue);font-weight:800;padding:11px 6px}.btn{border:0;border-radius:12px;background:var(--blue);color:white;padding:11px 15px;font-weight:700}.btn:disabled{opacity:.55;cursor:not-allowed}.btn.secondary{background:#edf1f7;color:#344054}.btn.danger{background:#fff0f1;color:var(--red)}.btn.success{background:#e8f7f0;color:var(--green)}.btn.full{width:100%}.btn.small{padding:8px 10px;font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap}.suggest{border:1px solid #dce4f2;background:#f8faff;border-radius:11px;padding:7px;margin-top:7px;max-height:220px;overflow:auto}.suggest button{display:block;width:100%;text-align:right;background:transparent;border:0;padding:10px;border-bottom:1px solid #e8edf5;color:var(--ink)}.picked{background:#edf8f2;border:1px solid #bfe6d1;color:#176544;border-radius:11px;padding:10px;margin:9px 0}.hidden{display:none!important}.bottom{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#fff;border-top:1px solid var(--line);padding:7px max(8px,env(safe-area-inset-left)) calc(7px + env(safe-area-inset-bottom));display:flex;justify-content:center}.nav{width:min(760px,100%);display:grid;grid-template-columns:repeat(6,1fr);align-items:end;gap:3px}.nav button{border:0;background:transparent;color:#8992a2;border-radius:14px;padding:7px 2px 5px;min-height:56px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.nav .ni{font-size:19px;line-height:1}.nav button.active{color:var(--blue);background:var(--blueSoft);font-weight:800;transform:translateY(-3px);min-height:64px;font-size:11px}.nav button.center .ni{font-size:25px}.row{display:flex;justify-content:space-between;gap:10px;align-items:center}.name{font-weight:800}.muted{color:var(--muted);font-size:11px}.amount{font-weight:800;white-space:nowrap}.red{color:var(--red)}.green{color:var(--green)}.item{background:#fff;border:1px solid var(--line);border-radius:13px;padding:12px;margin-bottom:9px}.meta{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.9}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px}.stat strong{font-size:16px;display:block;margin-top:7px}.badge{display:inline-block;border-radius:20px;padding:4px 8px;font-size:10px;background:#f0f2f6;color:#5d6879}.badge.redbg{background:#fff0f1;color:var(--red)}.badge.greenbg{background:#e9f8f1;color:var(--green)}.divider{height:1px;background:var(--line);margin:12px 0}.empty{text-align:center;padding:26px 12px;color:var(--muted);line-height:2}.log{border-right:2px solid #dbe3f3;margin-right:8px;padding-right:15px}.logitem{position:relative;padding:0 0 17px}.logitem:before{content:"";position:absolute;right:-21px;top:4px;width:9px;height:9px;background:var(--blue);border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #b9c9ef}.modalback{position:fixed;inset:0;background:#11182777;z-index:20;display:flex;align-items:flex-end;justify-content:center}.modal{background:#fff;width:min(760px,100%);max-height:88dvh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 15px calc(22px + env(safe-area-inset-bottom))}.toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:40;background:#172033;color:#fff;padding:11px 15px;border-radius:12px;max-width:92%;font-size:12px;box-shadow:0 4px 18px #0002}.money{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}.recent{display:flex;gap:7px;overflow:auto;padding:3px 0 8px}.recent button{white-space:nowrap;border:1px solid #cfe0d6;background:#f0faf4;color:#176544;border-radius:20px;padding:8px 11px;font-size:11px}.stickyAction{position:fixed;z-index:9;bottom:calc(75px + env(safe-area-inset-bottom));left:0;right:0;pointer-events:none;display:flex;justify-content:center;padding:0 12px}.stickyAction button{pointer-events:auto;width:min(390px,66%);padding:9px 14px;box-shadow:0 5px 18px #17203325}.requestPagePad{padding-bottom:76px}.moneyline{display:flex;justify-content:space-between;gap:8px;align-items:center}.nowrap{white-space:nowrap}
-@media(min-width:600px){.main{padding:22px}.types{grid-template-columns:repeat(3,1fr)}.modalback{align-items:center}.modal{border-radius:18px;max-height:84vh}.stickyAction{bottom:calc(83px + env(safe-area-inset-bottom))}}
-.tapcard{cursor:pointer}.tapcard:active{transform:scale(.995)}.queueTag{background:#fff5df;color:#8a5a00}.cancelTag{background:#fff0f1;color:#b42332}.priority-high{border-right:4px solid #c43c4b}.priority-normal{border-right:4px solid #d69a22}.priority-low{border-right:4px solid #16845b}.subtabs{display:flex;gap:8px;margin-bottom:12px}
-
-.editorSticky{position:sticky;top:-18px;z-index:5;background:#fff;padding:8px 0 12px;margin:-18px -15px 12px;padding-right:15px;padding-left:15px;border-bottom:1px solid #e2e7ef;display:flex;gap:8px}.editorSticky button{flex:1}.modal.editor-v4{padding-top:18px}.daily-tabs button{flex:1;min-width:42%}#editTotal,#editDiscount{direction:ltr;text-align:right}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f5f7;--sf:#fff;--tx:#1b1f24;--mu:#667085;--ln:#dfe3e8;--ac:#2563eb;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111418;--sf:#1b2026;--tx:#eceff3;--mu:#98a2b3;--ln:#2d343d;--ac:#6b9bff;color-scheme:dark}}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overscroll-behavior:none}
+body{background:var(--bg);color:var(--tx);font:14px/1.6 Tahoma,system-ui,sans-serif}
+#app{max-width:430px;margin:0 auto;height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden}
+main{flex:1;overflow:auto;padding:10px}
+nav{display:flex;background:var(--sf);border-top:1px solid var(--ln)}
+nav button{flex:1;border:0;background:0;color:var(--mu);padding:7px 0 5px;font:inherit;font-size:11px}
+nav button.on{color:var(--ac);font-weight:700}nav i{display:block;font-style:normal;font-size:18px}
+h3{margin:12px 0 6px;font-size:14px}.mu{color:var(--mu);font-size:12px}
+.b{border:1px solid var(--ln);background:var(--sf);color:var(--tx);border-radius:8px;padding:6px 11px;font:inherit;font-size:13px}
+.b:disabled{opacity:.4}.b.on{background:var(--ac);color:#fff;border-color:var(--ac)}.g{background:#16a34a;color:#fff;border-color:#16a34a}.bl{background:#2563eb;color:#fff;border-color:#2563eb}
+.card{background:var(--sf);border:3px solid var(--c);border-radius:12px;padding:9px;margin-bottom:9px}
+.sub{border-width:2px;margin:7px 0 0;background:var(--bg)}
+.rw{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.rw+.rw,.det+.rw{margin-top:5px}
+.tt{flex:1;font-size:17px;line-height:1.4}
+.seg{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0 0}.tabs{margin:6px 0}.tabs .b{flex:1;white-space:nowrap;font-size:11px;padding:6px 2px}
+.chip{font-size:12px;padding:0 8px;border-radius:99px;border:1px solid var(--ln);background:var(--bg)}
+.det{margin-top:5px;padding:4px 8px;background:var(--bg);border-radius:8px;font-size:13px}
+.ph{direction:ltr;font-size:12px;padding:2px 8px}
+.hd{touch-action:none;user-select:none;background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:2px 10px;font-size:18px}
+.sw{border:2px solid var(--ln);background:var(--bg);color:var(--mu);border-radius:50%;width:34px;height:34px;font-size:15px;font-weight:700}
+.sw.on{background:#f59e0b;border-color:#f59e0b;color:#fff}
+@keyframes bk{0%,100%{box-shadow:0 0 0 0 #f59e0b00;background:var(--sf)}50%{box-shadow:0 0 0 5px #f59e0b99;background:#f59e0b2a}}
+.bk{animation:bk 1.2s ease-in-out infinite}
+.ov{position:absolute;inset:0;background:var(--bg);z-index:5;display:flex;flex-direction:column}
+.bar{display:flex;gap:6px;padding:8px;background:var(--sf);border-bottom:1px solid var(--ln)}.bar .b{flex:1;padding:10px 4px}
+.pad{padding:12px;overflow:auto}
+input,textarea,select{width:100%;margin:4px 0;padding:10px;border:1px solid var(--ln);border-radius:8px;background:var(--sf);color:var(--tx);font:inherit}
+input[type=checkbox]{width:auto;margin:0 0 0 6px}label{display:block;font-size:12px;color:var(--mu);margin-top:6px}
+.toast{position:absolute;left:50%;transform:translateX(-50%);z-index:9;bottom:78px;background:#16a34a;color:#fff;border-radius:99px;padding:9px 16px;font-size:13px;box-shadow:0 4px 14px #0005;max-width:94%;text-align:center}
+.toast.er{background:#dc2626;border-radius:12px}.toast u{margin-right:10px;font-weight:700}
+.big{width:100%;margin-top:8px;padding:11px}.sum{background:var(--sf);border:1px dashed var(--ln);border-radius:8px;padding:8px;margin:8px 0;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid .card{margin:0}
+.lg{border-right:6px solid var(--c);background:var(--sf);border-radius:8px;padding:6px 9px;margin-bottom:6px;font-size:13px}
 </style>
 </head>
 <body>
-<div class="app">
-<main class="main">
-<section class="page active" id="page-daily"><div class="heading">کارهای روزانه</div><div class="subtabs daily-tabs" style="flex-wrap:wrap;margin-bottom:12px"><button class="btn" data-daily-view="today">کارهای امروز</button><button class="btn secondary" data-daily-view="old">مانده از قبل</button><button class="btn secondary" data-daily-view="waiting">در انتظار انجام</button><button class="btn secondary" data-daily-view="unpaid">انجام‌شده، پرداخت‌نشده</button></div><div class="actions" style="margin:0 0 12px"><button class="btn secondary small" id="sortRequest">مرتب‌سازی: درخواست</button><button class="btn secondary small" id="sortCustomer">مرتب‌سازی: نام مشتری</button></div><div id="dailyList"></div></section>
-<section class="page requestPagePad" id="page-new">
- <div class="heading">ثبت درخواست جدید</div>
- <div class="card">
-  <div class="section-title">انتخاب مشتری</div>
-  <div class="field"><label>نام یا شماره تماس مشتری</label><input id="customerSearch" class="search" autocomplete="off" placeholder="نام یا تلفن را وارد کنید"><div id="suggestions" class="suggest hidden"></div></div>
-  <div id="recentWrap" class="hidden"><div class="hint">مشتری اخیر؛ برای انتخاب سریع لمس کنید:</div><div class="recent" id="recentCustomers"></div></div>
-  <div id="newCustomerFields" class="hidden"><div class="hint">مشتری پیدا نشد؛ برای ثبت درخواست، مشخصات مشتری جدید را تکمیل کنید.</div><div class="field"><label>شماره تماس</label><input id="newPhone" inputmode="tel" placeholder="شماره تماس"></div><div class="field"><label>توضیحات مشتری</label><textarea id="newCustomerNote" placeholder="اختیاری"></textarea></div><button class="btn secondary small" id="createCustomerOnly" type="button">فقط ثبت پرونده مشتری</button></div>
-  <div id="pickedCustomer" class="picked hidden"></div>
- </div>
- <div class="card"><div class="section-title">نوع درخواست</div><div class="types" id="requestTypes">
- <button class="type" type="button" data-type="خرید کالا"><span class="ico">🛍️</span>خرید کالا</button><button class="type" type="button" data-type="تحویل کالا"><span class="ico">📦</span>تحویل کالا</button><button class="type" type="button" data-type="جابه‌جایی وسیله"><span class="ico">🚚</span>جابه‌جایی وسیله</button><button class="type" type="button" data-type="تعمیر وسیله"><span class="ico">🛠️</span>تعمیر وسیله</button><button class="type" type="button" data-type="سایر خدمات"><span class="ico">📋</span>سایر خدمات</button>
- </div>
- <div id="requestDetails" class="hidden" style="margin-top:14px"><div class="divider"></div><div class="section-title" id="detailsTitle">جزئیات درخواست</div><div class="field"><label>شرح درخواست *</label><textarea id="requestDescription" placeholder="شرح کوتاه درخواست"></textarea></div><div class="field"><label>توضیحات تکمیلی</label><textarea id="requestNote" placeholder="اختیاری"></textarea></div><div class="grid2"><div class="field"><label>مبلغ کل (تومان)؛ فعلاً اختیاری</label><input id="requestTotal" class="money" inputmode="numeric" placeholder="بعداً تعیین می‌شود"></div><div class="field"><label>دریافتی هنگام ثبت (تومان)</label><input id="requestPaid" class="money" inputmode="numeric" placeholder="مبلغ دریافتی"></div></div><div class="hint" id="balancePreview">در صورت نامشخص بودن هزینه، مبلغ را خالی بگذارید.</div></div></div>
- <div class="smallnote">تاریخ و ساعت درخواست به‌صورت خودکار ثبت می‌شود. پس از ثبت، فرم برای درخواست بعدی آماده خواهد شد.</div>
-</section>
-<section class="page" id="page-debts"><div class="heading">مانده و صف انتظار</div><div class="section-title">درخواست‌های صف انتظار</div><div id="queueList"></div><div class="divider"></div><div class="section-title">مانده حساب مشتریان</div><div class="stats" id="debtStats"></div><div id="debtorList"></div></section>
-<section class="page" id="page-customers"><div class="heading">مشتریان</div><div class="actions" style="margin-bottom:10px"><button class="btn" id="allCustomersBtn">همه مشتریان</button><button class="btn secondary" id="onlyDebtorsBtn">فقط بدهکاران</button></div><input class="search" id="customerFilter" placeholder="جستجو بر اساس نام یا شماره تماس"><div style="height:10px"></div><div id="customerList"></div></section>
-<section class="page" id="page-reports"><div class="heading">گزارشات</div><div class="card"><div class="field"><label>از تاریخ</label><input type="date" id="fromDate"></div><div class="field"><label>تا تاریخ</label><input type="date" id="toDate"></div><div class="actions"><button class="btn" id="applyReport">اعمال فیلتر</button><button class="btn secondary" id="clearReport">پاک کردن</button></div><label style="display:block;margin-top:12px"><input type="checkbox" id="showCancelled" checked> احتساب و نمایش مشتریان انصراف‌داده</label></div><div id="reportResults"></div></section>
-<section class="page" id="page-settings"><div class="heading">تنظیمات</div><div class="card" data-build-version="6.0"><div class="section-title">نسخه برنامه</div><div class="row"><b>نسخه ۶.۰</b><span class="badge">ساخت: ۲۰۲۶/۱۲/۱۰</span></div></div><div class="card"><div class="section-title">وضعیت پایگاه داده</div><div id="dbStatus" class="hint">در حال بررسی...</div><div id="storageInfo" class="hint" style="margin-top:7px"></div><div id="lastBackup" class="hint" style="margin-top:7px"></div></div><div class="card"><div class="section-title">مدیریت اطلاعات</div><button class="btn secondary full" id="goSnapshots">نقطه بازیابی</button><button class="btn secondary full" style="margin-top:8px" id="goLogs">تاریخچه فعالیت‌ها</button><button class="btn full" style="margin-top:8px" id="exportBackup">تهیه پشتیبان</button><div class="field" style="margin-top:13px"><label>انتخاب فایل پشتیبان</label><input type="file" id="importFile" accept="application/json,.json"></div><button class="btn secondary full" id="importBackup">بازیابی پشتیبان</button><button class="btn secondary full" style="margin-top:8px" id="manualSnapshot">ایجاد نقطه بازیابی دستی</button><div id="snapshotList" style="margin-top:12px"></div></div><div id="activityList"></div></section>
-</main>
-</div>
-<div class="stickyAction" id="stickyAction"><button class="btn" id="submitRequest" type="button">ثبت درخواست</button></div>
-<nav class="bottom"><div class="nav">
-<button data-page="daily" class="active"><span class="ni">📅</span>روزانه</button>
-<button data-page="debts"><span class="ni">💰</span>مانده</button>
-<button data-page="new" class="center"><span class="ni">＋</span>ثبت</button>
-<button data-page="customers"><span class="ni">👥</span>مشتریان</button>
-<button data-page="reports"><span class="ni">📊</span>گزارشات</button>
-<button data-page="settings"><span class="ni">⚙️</span>تنظیمات</button>
-</div></nav>
-<div id="modalRoot"></div><div id="toastRoot"></div>
+<div id="app"><main id="m"></main><nav id="nv"></nav></div>
 <script>
-(()=>{'use strict';
-const DB_NAME='customer-ledger-db',DB_VERSION=3,MAX_SNAPSHOTS=20;
-let db=null,selectedCustomer=null,selectedType='',currentPage='new',backArmed=false,toastTimer=null;
-const $=id=>document.getElementById(id);
-const now=()=>new Date().toISOString(),uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const num=v=>{const n=Number(String(v??'').replace(/[^\d.-]/g,''));return Number.isFinite(n)?Math.max(0,Math.floor(n)):0};
-const money=n=>(Number(n)||0).toLocaleString('en-US')+' تومان';
-const dateFmt=v=>{try{return new Intl.DateTimeFormat('fa-IR',{dateStyle:'medium',timeStyle:'short'}).format(new Date(v))}catch{return String(v||'')}};
-const dayKey=v=>{const d=new Date(v);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-function toast(s){$('toastRoot').innerHTML=`<div class="toast">${esc(s)}</div>`;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toastRoot').innerHTML='',3300)}
-function reqStore(name,mode='readonly'){if(!db)throw new Error('پایگاه داده هنوز آماده نیست؛ صفحه را دوباره باز کنید.');return db.transaction(name,mode)}
-function txDone(t){return new Promise((resolve,reject)=>{t.oncomplete=()=>resolve();t.onerror=()=>reject(t.error||new Error('خطای تراکنش'));t.onabort=()=>reject(t.error||new Error('تراکنش لغو شد'))})}
-function reqP(r){return new Promise((resolve,reject)=>{r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
-function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB_NAME,DB_VERSION);r.onupgradeneeded=()=>{const d=r.result;for(const [n,opts] of [['customers',{keyPath:'id'}],['requests',{keyPath:'id'}],['payments',{keyPath:'id'}],['logs',{keyPath:'id'}],['snapshots',{keyPath:'id'}],['meta',{keyPath:'key'}]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,opts)};r.onsuccess=()=>{db=r.result;db.onversionchange=()=>{db.close();db=null};resolve(db)};r.onerror=()=>reject(r.error);r.onblocked=()=>reject(new Error('پایگاه داده در پنجره دیگری باز است؛ سایر نسخه‌ها را ببندید.'))})}
-async function getAll(store){const t=reqStore(store);const p=reqP(t.objectStore(store).getAll());await txDone(t);return p}
-async function getOne(store,id){const t=reqStore(store);const p=reqP(t.objectStore(store).get(id));await txDone(t);return p}
-function logObj(type,entityType,entityId,summary,before=null,after=null){return{id:uid(),type,entityType,entityId,summary,before,after,createdAt:now()}}
-async function snapshot(reason){const names=['customers','requests','payments'];const data={id:uid(),reason,createdAt:now(),data:{},counts:{}};for(const n of names){data.data[n]=await getAll(n);data.counts[n]=data.data[n].length}
-const t=reqStore('snapshots','readwrite');t.objectStore('snapshots').add(data);const all=await reqP(t.objectStore('snapshots').getAll());all.sort((a,b)=>b.createdAt.localeCompare(a.createdAt));for(const old of all.slice(MAX_SNAPSHOTS))t.objectStore('snapshots').delete(old.id);await txDone(t);return data}
-async function writeAtomic(stores,mutator){const t=reqStore(stores,'readwrite');try{mutator(t);await txDone(t)}catch(e){try{t.abort()}catch{}throw e}}
-function formatMoney(el){const raw=el.value.replace(/[^\d]/g,'');el.value=raw?Number(raw).toLocaleString('en-US'):''}
-document.querySelectorAll('.money').forEach(el=>el.addEventListener('input',()=>formatMoney(el)));
-function switchPage(name,fromBack=false){if(!document.getElementById('page-'+name))return;currentPage=name;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));$('stickyAction').classList.toggle('hidden',name!=='new');window.scrollTo({top:0,behavior:'instant'});if(!fromBack){history.pushState({appPage:name},'','#'+name)}if(name==='customers')renderCustomers();if(name==='debts')renderDebtors();if(name==='log')renderLogs();if(name==='reports')renderReports();if(name==='settings'){renderSnapshots();renderStorage()}}
-document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>switchPage(b.dataset.page)));
-window.addEventListener('popstate',()=>{if(!$('modalRoot').innerHTML.trim()){if(currentPage!=='new')switchPage('new',true);else{if(confirm('آیا می‌خواهید از برنامه خارج شوید؟')){history.back()}else history.pushState({appPage:'new'},'','#new')}}else closeModal()});
-history.replaceState({appPage:'new'},'','#new');
-function recentAdd(c){let a=[];try{a=JSON.parse(localStorage.getItem('recentCustomerIds')||'[]')}catch{}a=[c.id,...a.filter(x=>x!==c.id)].slice(0,5);localStorage.setItem('recentCustomerIds',JSON.stringify(a));}
-async function showRecent(){let ids=[];try{ids=JSON.parse(localStorage.getItem('recentCustomerIds')||'[]')}catch{}const all=await getAll('customers'),map=new Map(all.map(c=>[c.id,c])),list=ids.map(id=>map.get(id)).filter(Boolean);$('recentWrap').classList.toggle('hidden',!list.length);$('recentCustomers').innerHTML=list.map(c=>`<button type="button" data-recent="${c.id}">${esc(c.name)}</button>`).join('');$('recentCustomers').querySelectorAll('[data-recent]').forEach(b=>b.onclick=()=>chooseCustomer(b.dataset.recent))}
-function chooseCustomer(id){getOne('customers',id).then(c=>{if(!c)return;selectedCustomer=c;$('customerSearch').value=c.name;$('suggestions').classList.add('hidden');$('newCustomerFields').classList.add('hidden');$('pickedCustomer').classList.remove('hidden');$('pickedCustomer').innerHTML=`مشتری انتخاب‌شده: <b>${esc(c.name)}</b> ${c.code?`· کد ${esc(c.code)}`:''}<div class="hint">${esc(c.phone||'بدون شماره تماس')}</div><button class="btn secondary small" id="unpick" type="button">تغییر مشتری</button>`;$('unpick').onclick=()=>{selectedCustomer=null;$('pickedCustomer').classList.add('hidden');$('customerSearch').focus()}})}
-$('customerSearch').addEventListener('input',async()=>{selectedCustomer=null;$('pickedCustomer').classList.add('hidden');const q=$('customerSearch').value.trim().toLocaleLowerCase('fa');$('suggestions').classList.toggle('hidden',!q);$('newCustomerFields').classList.toggle('hidden',!q);if(!q){$('suggestions').classList.add('hidden');return}const all=await getAll('customers'),hits=all.filter(c=>(c.name||'').toLocaleLowerCase('fa').includes(q)||(c.phone||'').includes(q)).slice(0,12);$('suggestions').innerHTML=hits.map(c=>`<button type="button" data-pick="${c.id}"><b>${esc(c.name)}</b><div class="meta">${esc(c.phone||'بدون شماره')} · کد ${esc(c.code||'')}</div></button>`).join('')||'<div class="hint" style="padding:8px">مشتری مشابهی پیدا نشد؛ می‌توانید پرونده جدید بسازید.</div>'; $('suggestions').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>chooseCustomer(b.dataset.pick));$('newCustomerFields').classList.toggle('hidden',hits.length>0&&hits[0].name.toLocaleLowerCase('fa')===q)});
-async function createCustomer(name,phone,note){const all=await getAll('customers');const dup=all.find(c=>(phone&&c.phone===phone)||c.name.trim().toLocaleLowerCase('fa')===name.trim().toLocaleLowerCase('fa'));if(dup){if(confirm(`مشتری «${dup.name}» قبلاً ثبت شده است. درخواست به پرونده او اضافه شود؟`)){chooseCustomer(dup.id);return dup}throw new Error('ثبت مشتری لغو شد؛ نام تکراری است.')}
-const max=all.reduce((m,c)=>Math.max(m,Number(c.code)||0),0),code=String(max+1).padStart(4,'0'),c={id:uid(),code,name,phone,note,createdAt:now(),updatedAt:null,deletedAt:null};await writeAtomic(['customers','logs'],t=>{t.objectStore('customers').add(c);t.objectStore('logs').add(logObj('customer_created','customer',c.id,'ثبت مشتری جدید: '+name,null,c))});return c}
-$('createCustomerOnly').onclick=async()=>{const name=$('customerSearch').value.trim();if(!name){toast('نام مشتری را وارد کنید.');return}try{const c=await createCustomer(name,$('newPhone').value.trim(),$('newCustomerNote').value.trim());selectedCustomer=c;recentAdd(c);toast('پرونده مشتری ثبت شد.');resetCustomerForm();await showRecent();renderCustomers()}catch(e){toast('ثبت مشتری انجام نشد: '+e.message)}};
-$('requestTypes').querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{selectedType=b.dataset.type;$('requestTypes').querySelectorAll('.type').forEach(x=>x.classList.toggle('selected',x===b));$('requestDetails').classList.remove('hidden');$('detailsTitle').textContent='جزئیات: '+selectedType;$('requestDescription').focus()});
-$('requestTotal').addEventListener('input',updateBalance);$('requestPaid').addEventListener('input',updateBalance);
-function updateBalance(){const total=num($('requestTotal').value),paid=num($('requestPaid').value);$('balancePreview').textContent=$('requestTotal').value?'مانده تقریبی: '+money(Math.max(0,total-paid)):'در صورت نامشخص بودن هزینه، مبلغ را خالی بگذارید.'}
-function resetCustomerForm(){selectedCustomer=null;selectedType='';$('customerSearch').value='';$('newPhone').value='';$('newCustomerNote').value='';$('pickedCustomer').classList.add('hidden');$('newCustomerFields').classList.add('hidden');$('suggestions').classList.add('hidden');$('requestDetails').classList.add('hidden');$('requestTypes').querySelectorAll('.type').forEach(x=>x.classList.remove('selected'));$('requestDescription').value='';$('requestNote').value='';$('requestTotal').value='';$('requestPaid').value='';updateBalance();$('customerSearch').focus()}
-$('submitRequest').onclick=async()=>{const desc=$('requestDescription').value.trim();if(!selectedCustomer){const name=$('customerSearch').value.trim();if(!name){toast('ابتدا مشتری را انتخاب یا نام مشتری جدید را وارد کنید.');return}try{selectedCustomer=await createCustomer(name,$('newPhone').value.trim(),$('newCustomerNote').value.trim())}catch(e){toast('ثبت مشتری انجام نشد: '+e.message);return}}
-if(!selectedType||!desc){toast('نوع درخواست و شرح آن را تکمیل کنید.');return}
-const total=$('requestTotal').value?num($('requestTotal').value):null,paid=num($('requestPaid').value);if(total===null&&paid>0){toast('برای ثبت دریافتی، ابتدا مبلغ کل را مشخص کنید.');return}if(total!==null&&paid>total){toast('مبلغ دریافتی نمی‌تواند بیشتر از مبلغ کل باشد.');return}
-const r={id:uid(),customerId:selectedCustomer.id,type:selectedType,description:desc,note:$('requestNote').value.trim(),total,paidAtCreation:paid,createdAt:now(),updatedAt:null,deletedAt:null};try{await snapshot('پیش از ثبت درخواست');await writeAtomic(['requests','payments','logs'],t=>{t.objectStore('requests').add(r);if(paid>0)t.objectStore('payments').add({id:uid(),customerId:r.customerId,requestId:r.id,amount:paid,createdAt:now(),note:'دریافتی هنگام ثبت درخواست'});t.objectStore('logs').add(logObj('request_created','request',r.id,'ثبت درخواست '+r.type+' برای '+selectedCustomer.name,null,r));if(paid>0)t.objectStore('logs').add(logObj('payment_created','payment',r.id,'ثبت دریافتی اولیه بابت '+r.type,null,{amount:paid,requestId:r.id}))});recentAdd(selectedCustomer);const nm=selectedCustomer.name;resetCustomerForm();await showRecent();toast('درخواست برای '+nm+' ثبت شد.');}catch(e){console.error(e);toast('ثبت درخواست ناموفق بود: '+e.message)}};
-async function balances(){const [cs,rs,ps]=await Promise.all([getAll('customers'),getAll('requests'),getAll('payments')]);const totals=new Map();for(const r of rs)if(!r.deletedAt&&r.total!==null){const x=totals.get(r.customerId)||{total:0,paid:0};x.total+=Number(r.total)||0;totals.set(r.customerId,x)}for(const p of ps)if(!p.deletedAt){const x=totals.get(p.customerId)||{total:0,paid:0};x.paid+=Number(p.amount)||0;totals.set(p.customerId,x)}return{cs,rs,ps,totals}}
-async function renderDebtors(){const {cs,totals}=await balances(),items=cs.filter(c=>!c.deletedAt).map(c=>({...c,balance:Math.max(0,(totals.get(c.id)?.total||0)-(totals.get(c.id)?.paid||0))})).filter(c=>c.balance>0).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));$('debtStats').innerHTML=`<div class="stat"><span class="muted">تعداد بدهکاران</span><strong>${items.length.toLocaleString('fa-IR')}</strong></div><div class="stat"><span class="muted">مجموع مطالبات</span><strong class="red">${money(items.reduce((s,c)=>s+c.balance,0))}</strong></div>`;$('debtorList').innerHTML=items.length?items.map(c=>`<div class="item"><div class="row"><b>${esc(c.name)}</b><b class="red">${money(c.balance)}</b></div><div class="meta">${esc(c.phone||'بدون شماره')} · کد ${esc(c.code)} · پرونده از ${dateFmt(c.createdAt)}</div><button class="btn secondary small" data-open-customer="${c.id}" style="margin-top:8px">مشاهده پرونده و ثبت پرداخت</button></div>`).join(''):'<div class="empty">در حال حاضر مشتری بدهکار ثبت نشده است.</div>';$('debtorList').querySelectorAll('[data-open-customer]').forEach(b=>b.onclick=()=>openCustomer(b.dataset.openCustomer))}
-$('customerFilter').addEventListener('input',renderCustomers);async function renderCustomers(){if(!$('customerList'))return;const q=($('customerFilter').value||'').trim().toLocaleLowerCase('fa'),cs=(await getAll('customers')).filter(c=>!c.deletedAt&&((c.name||'').toLocaleLowerCase('fa').includes(q)||(c.phone||'').includes(q))).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));$('customerList').innerHTML=cs.length?cs.map(c=>`<div class="item"><div class="row"><b>${esc(c.name)}</b><span class="badge">کد ${esc(c.code)}</span></div><div class="meta">${esc(c.phone||'بدون شماره')} · ${dateFmt(c.createdAt)}</div><button class="btn secondary small" data-open-customer="${c.id}" style="margin-top:8px">مشاهده پرونده</button></div>`).join(''):'<div class="empty">مشتری‌ای پیدا نشد.</div>';$('customerList').querySelectorAll('[data-open-customer]').forEach(b=>b.onclick=()=>openCustomer(b.dataset.openCustomer))}
-function modal(html){$('modalRoot').innerHTML=`<div class="modalback" id="modalBack"><div class="modal">${html}</div></div>`;$('modalBack').addEventListener('click',e=>{if(e.target.id==='modalBack')closeModal()})}function closeModal(){$('modalRoot').innerHTML=''}
-async function openCustomer(id){const c=await getOne('customers',id);if(!c)return;const [rs,ps]=await Promise.all([getAll('requests'),getAll('payments')]),cr=rs.filter(r=>r.customerId===id).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)),cp=ps.filter(p=>p.customerId===id&&!p.deletedAt).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)),total=cr.filter(r=>!r.deletedAt&&r.total!==null).reduce((s,r)=>s+(Number(r.total)||0),0),paid=cp.reduce((s,p)=>s+(Number(p.amount)||0),0),balance=total-paid;
-modal(`<div class="row"><b>پرونده ${esc(c.name)}</b><button class="btn secondary small" id="closeCustomer">بستن</button></div><div class="meta">کد ${esc(c.code)} · ${esc(c.phone||'بدون شماره')} · ${dateFmt(c.createdAt)}</div><div class="stats" style="margin-top:12px"><div class="stat"><span class="muted">مجموع سفارش‌ها</span><strong>${money(total)}</strong></div><div class="stat"><span class="muted">پرداخت‌ها</span><strong class="green">${money(paid)}</strong></div></div><div class="item" style="margin-top:9px"><b>مانده حساب: <span class="${balance>0?'red':'green'}">${money(balance)}</span></b></div><div class="actions"><button class="btn" id="addPayment">ثبت پرداخت</button><button class="btn secondary" id="editCustomer">ویرایش مشتری</button><button class="btn secondary" id="addRequestForCustomer">درخواست جدید</button></div><div class="divider"></div><b>درخواست‌ها</b>${cr.length?cr.map(r=>`<div class="item"><b>${esc(r.type)}: ${esc(r.description)}</b><div class="meta">${dateFmt(r.createdAt)} · ${r.total===null?'هزینه تعیین نشده':money(r.total)} ${r.deletedAt?'<span class="badge redbg">حذف‌شده</span>':''}</div><div class="actions" style="margin-top:8px"><button class="btn secondary small" data-edit-request="${r.id}">ویرایش / تعیین مبلغ</button><button class="btn danger small" data-delete-request="${r.id}">حذف</button></div></div>`).join(''):'<div class="empty">درخواستی ثبت نشده است.</div>'}<div class="divider"></div><b>تاریخچه پرداخت‌ها</b>${cp.length?cp.map(p=>`<div class="item"><div class="row"><b class="green">${money(p.amount)}</b><span class="muted">${dateFmt(p.createdAt)}</span></div><div class="meta">${p.requestId?'بابت درخواست: '+esc(cr.find(r=>r.id===p.requestId)?.description||'درخواست حذف‌شده'):'پرداخت کلی حساب'} ${p.note?'· '+esc(p.note):''}</div><button class="btn danger small" data-void-payment="${p.id}" style="margin-top:7px">ابطال پرداخت</button></div>`).join(''):'<div class="empty">پرداختی ثبت نشده است.</div>'}`);
-$('closeCustomer').onclick=closeModal;$('addPayment').onclick=()=>paymentModal(c,cr);$('editCustomer').onclick=()=>editCustomerModal(c);$('addRequestForCustomer').onclick=()=>{closeModal();switchPage('new');chooseCustomer(c.id)};$('modalRoot').querySelectorAll('[data-edit-request]').forEach(b=>b.onclick=()=>editRequestModal(b.dataset.editRequest,id));$('modalRoot').querySelectorAll('[data-delete-request]').forEach(b=>b.onclick=()=>deleteRequest(b.dataset.deleteRequest,id));$('modalRoot').querySelectorAll('[data-void-payment]').forEach(b=>b.onclick=()=>voidPayment(b.dataset.voidPayment,id))}
-function paymentModal(c,requests){modal(`<div class="row"><b>ثبت پرداخت برای ${esc(c.name)}</b><button class="btn secondary small" id="closePay">بستن</button></div><div class="field" style="margin-top:14px"><label>مبلغ پرداخت (تومان)</label><input id="payAmount" class="money" inputmode="numeric" placeholder="مبلغ را وارد کنید"></div><div class="field"><label>بابت کدام مورد؟</label><select id="payFor"><option value="">پرداخت کلی حساب</option>${requests.filter(r=>!r.deletedAt).map(r=>`<option value="${r.id}">${esc(r.type)} — ${esc(r.description.slice(0,55))}</option>`).join('')}</select></div><div class="field"><label>توضیحات (اختیاری)</label><input id="payNote" placeholder="مثلاً تسویه بخشی از بدهی"></div><button class="btn full" id="savePayment">ثبت پرداخت</button>`);$('closePay').onclick=closeModal;$('payAmount').oninput=()=>formatMoney($('payAmount'));$('savePayment').onclick=async()=>{const amount=num($('payAmount').value),requestId=$('payFor').value||null;if(!amount){toast('مبلغ پرداخت را وارد کنید.');return}const p={id:uid(),customerId:c.id,requestId,amount,note:$('payNote').value.trim(),createdAt:now(),deletedAt:null};try{await snapshot('پیش از ثبت پرداخت');await writeAtomic(['payments','logs'],t=>{t.objectStore('payments').add(p);t.objectStore('logs').add(logObj('payment_created','payment',p.id,`ثبت پرداخت ${money(amount)} بابت ${requestId?'درخواست مشخص':'حساب کلی'}`,null,p))});closeModal();await openCustomer(c.id);toast('پرداخت ثبت شد.')}catch(e){toast('ثبت پرداخت ناموفق بود: '+e.message)}}}
-async function editCustomerModal(c){modal(`<div class="row"><b>ویرایش مشتری</b><button class="btn secondary small" id="closeEdit">بستن</button></div><div class="field" style="margin-top:12px"><label>نام</label><input id="editName" value="${esc(c.name)}"></div><div class="field"><label>شماره تماس</label><input id="editPhone" value="${esc(c.phone||'')}"></div><div class="field"><label>توضیحات</label><textarea id="editNote">${esc(c.note||'')}</textarea></div><button class="btn full" id="saveCustomer">ذخیره</button>`);$('closeEdit').onclick=closeModal;$('saveCustomer').onclick=async()=>{const u={...c,name:$('editName').value.trim(),phone:$('editPhone').value.trim(),note:$('editNote').value.trim(),updatedAt:now()};if(!u.name){toast('نام ضروری است.');return}try{await snapshot('پیش از ویرایش مشتری');await writeAtomic(['customers','logs'],t=>{t.objectStore('customers').put(u);t.objectStore('logs').add(logObj('customer_updated','customer',c.id,'ویرایش مشخصات مشتری',c,u))});closeModal();openCustomer(c.id);toast('اطلاعات مشتری اصلاح شد.')}catch(e){toast('ویرایش ناموفق بود: '+e.message)}}}
-async function editRequestModal(id,cid){const r=await getOne('requests',id);modal(`<div class="row"><b>ویرایش درخواست</b><button class="btn secondary small" id="closeEdit">بستن</button></div><div class="field" style="margin-top:12px"><label>نوع درخواست</label><input id="editType" value="${esc(r.type)}"></div><div class="field"><label>شرح درخواست</label><textarea id="editDesc">${esc(r.description)}</textarea></div><div class="field"><label>تخفیف (تومان)</label><input id="editDiscount" class="money" inputmode="numeric" value="${Number(r.discount||0).toLocaleString('en-US')}"></div><div class="field"><label>مبلغ کل (تومان)؛ خالی یعنی تعیین‌نشده</label><input id="editTotal" class="money" inputmode="numeric" value="${r.total===null?'':Number(r.total).toLocaleString('en-US')}"></div><div class="field"><label>توضیحات</label><textarea id="editNote">${esc(r.note||'')}</textarea></div><button class="btn full" id="saveRequest">ذخیره تغییرات</button>`);$('closeEdit').onclick=closeModal;$('editTotal').oninput=()=>formatMoney($('editTotal'));if($('editDiscount'))$('editDiscount').oninput=()=>formatMoney($('editDiscount'));$('saveRequest').onclick=async()=>{const discount=$('editDiscount')?num($('editDiscount').value):Number(r.discount||0);const total=$('editTotal').value.trim()?num($('editTotal').value):null,u={...r,type:$('editType').value.trim(),description:$('editDesc').value.trim(),total,discount,note:$('editNote').value.trim(),updatedAt:now()};if(!u.type||!u.description){toast('نوع و شرح ضروری است.');return}try{await snapshot('پیش از اصلاح درخواست');await writeAtomic(['requests','logs'],t=>{t.objectStore('requests').put(u);t.objectStore('logs').add(logObj('request_updated','request',id,'اصلاح درخواست',r,u))});await openCustomer(cid);toast('درخواست اصلاح شد.')}catch(e){toast('اصلاح ناموفق بود: '+e.message)}}}
-async function deleteRequest(id,cid){if(!confirm('درخواست از محاسبات جاری خارج شود؟ سابقه آن حفظ می‌شود.'))return;const r=await getOne('requests',id),u={...r,deletedAt:now(),updatedAt:now()};try{await snapshot('پیش از حذف درخواست');await writeAtomic(['requests','logs'],t=>{t.objectStore('requests').put(u);t.objectStore('logs').add(logObj('request_deleted','request',id,'خروج درخواست از محاسبات',r,u))});await openCustomer(cid);toast('درخواست حذف نرم شد.')}catch(e){toast('حذف ناموفق بود: '+e.message)}}
-async function voidPayment(id,cid){if(!confirm('این پرداخت باطل شود؟ سابقه آن حفظ خواهد شد.'))return;const p=await getOne('payments',id),u={...p,deletedAt:now()};try{await snapshot('پیش از ابطال پرداخت');await writeAtomic(['payments','logs'],t=>{t.objectStore('payments').put(u);t.objectStore('logs').add(logObj('payment_voided','payment',id,'ابطال پرداخت '+money(p.amount),p,u))});await openCustomer(cid);toast('پرداخت باطل شد.')}catch(e){toast('ابطال پرداخت ناموفق بود: '+e.message)}}
-async function renderLogs(){const logs=(await getAll('logs')).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));const names={customer_created:'ثبت مشتری جدید',request_created:'ثبت درخواست',payment_created:'ثبت پرداخت',customer_updated:'ویرایش مشتری',request_updated:'ویرایش درخواست',request_deleted:'حذف درخواست',payment_voided:'ابطال پرداخت',snapshot_restored:'بازیابی نقطه',backup_restored:'بازیابی فایل پشتیبان',backup_created:'تهیه پشتیبان'};$('activityList').innerHTML=logs.length?`<div class="card"><div class="log">${logs.slice(0,500).map(l=>`<div class="logitem"><b>${esc(l.summary||names[l.type]||'فعالیت')}</b><div class="meta">${dateFmt(l.createdAt)} · ${esc(names[l.type]||l.type)}</div></div>`).join('')}</div></div>`:'<div class="empty">هنوز فعالیتی ثبت نشده است.</div>'}
-async function renderReports(){const [rs,ps]=await Promise.all([getAll('requests'),getAll('payments')]),from=$('fromDate').value,to=$('toDate').value;const within=d=>{const k=dayKey(d);return(!from||k>=from)&&(!to||k<=to)};const rr=rs.filter(r=>!r.deletedAt&&within(r.createdAt)),pp=ps.filter(p=>!p.deletedAt&&within(p.createdAt));const total=rr.reduce((s,r)=>s+(Number(r.total)||0),0),paid=pp.reduce((s,p)=>s+(Number(p.amount)||0),0);$('reportResults').innerHTML=`<div class="stats"><div class="stat"><span class="muted">تعداد درخواست‌ها</span><strong>${rr.length.toLocaleString('fa-IR')}</strong></div><div class="stat"><span class="muted">مجموع هزینه‌های تعیین‌شده</span><strong>${money(total)}</strong></div><div class="stat"><span class="muted">مجموع پرداخت‌ها</span><strong class="green">${money(paid)}</strong></div><div class="stat"><span class="muted">اختلاف مالی بازه</span><strong class="${total-paid>0?'red':'green'}">${money(total-paid)}</strong></div></div><p class="smallnote">تاریخ‌ها بر اساس تاریخ محلی دستگاه فیلتر می‌شوند؛ سفارش‌های بدون مبلغ در تعداد لحاظ شده‌اند.</p>`}
-$('applyReport').onclick=renderReports;$('clearReport').onclick=()=>{$('fromDate').value='';$('toDate').value='';renderReports()};
-async function renderSnapshots(){const list=(await getAll('snapshots')).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));$('snapshotList').innerHTML=list.length?list.map(s=>`<div class="item"><div class="row"><b>نقطه بازیابی</b><span class="muted">${dateFmt(s.createdAt)}</span></div><div class="meta">${esc(s.reason)} · ${s.counts.customers||0} مشتری · ${s.counts.requests||0} درخواست</div><button class="btn secondary small" data-restore="${s.id}" style="margin-top:8px">بازیابی این نسخه</button></div>`).join(''):'<div class="empty">هنوز نقطه بازیابی وجود ندارد.</div>';$('snapshotList').querySelectorAll('[data-restore]').forEach(b=>b.onclick=()=>restoreSnapshot(b.dataset.restore))}
-async function restoreSnapshot(id){if(!confirm('اطلاعات مشتریان، درخواست‌ها و پرداخت‌ها به وضعیت این نقطه برمی‌گردد. تاریخچه فعالیت‌ها حفظ می‌شود. ادامه می‌دهید؟'))return;const s=await getOne('snapshots',id);if(!s||!s.data)throw new Error('نقطه بازیابی معتبر نیست.');for(const n of ['customers','requests','payments'])if(!Array.isArray(s.data[n]))throw new Error('ساختار نسخه ناقص است.');await snapshot('نسخه اضطراری پیش از بازیابی');const log=logObj('snapshot_restored','snapshot',id,'بازیابی نقطه بازیابی: '+s.reason,null,{restoredSnapshotId:id});const t=reqStore(['customers','requests','payments','logs'],'readwrite');for(const n of ['customers','requests','payments']){const os=t.objectStore(n);os.clear();for(const x of s.data[n])os.put(x)}t.objectStore('logs').add(log);await txDone(t);await refreshAll();toast('بازیابی انجام شد؛ تاریخچه فعالیت‌ها حفظ شد.')}
-$('manualSnapshot').onclick=async()=>{try{await snapshot('نقطه بازیابی دستی');await renderSnapshots();toast('نقطه بازیابی ایجاد شد.')}catch(e){toast('ایجاد نقطه بازیابی ناموفق: '+e.message)}};
-async function renderStorage(){try{const e=navigator.storage?.estimate?await navigator.storage.estimate():null;$('storageInfo').textContent=e&&e.usage!=null?'مصرف تقریبی مبدأ مرورگر: '+(e.usage/1048576).toFixed(2)+' مگابایت؛ سهمیه تخمینی: '+(e.quota/1048576).toFixed(0)+' مگابایت':'اطلاعات سهمیه در این مرورگر در دسترس نیست.'}catch{$('storageInfo').textContent='برآورد فضای ذخیره‌سازی در دسترس نیست.'}const t=localStorage.getItem('lastBackupAt');$('lastBackup').textContent=t?'آخرین پشتیبان فایل: '+dateFmt(t):'هنوز پشتیبان فایلی تهیه نشده است.'}
-function downloadFile(name,data){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
-$('exportBackup').onclick=async()=>{try{const data={app:'customer-ledger-pwa',schema:3,createdAt:now(),customers:await getAll('customers'),requests:await getAll('requests'),payments:await getAll('payments'),logs:await getAll('logs')};downloadFile('customer-ledger-backup-'+dayKey(new Date()).replaceAll('-','')+'.json',data);localStorage.setItem('lastBackupAt',data.createdAt);await writeAtomic(['logs'],t=>t.objectStore('logs').add(logObj('backup_created','backup',uid(),'تهیه فایل پشتیبان',null,{createdAt:data.createdAt})));await renderStorage();toast('فایل پشتیبان تهیه شد.')}catch(e){toast('تهیه پشتیبان ناموفق: '+e.message)}};
-$('importBackup').onclick=async()=>{const f=$('importFile').files[0];if(!f){toast('ابتدا فایل پشتیبان را انتخاب کنید.');return}if(!confirm('اطلاعات فعلی جایگزین می‌شود. تاریخچه فعلی حفظ و با تاریخچه فایل ادغام خواهد شد. ادامه؟'))return;try{const d=JSON.parse(await f.text());if(d.app!=='customer-ledger-pwa'||!Array.isArray(d.customers)||!Array.isArray(d.requests)||!Array.isArray(d.payments))throw new Error('ساختار فایل پشتیبان معتبر نیست.');for(const n of ['customers','requests','payments'])if(d[n].some(x=>!x||!x.id))throw new Error('رکورد نامعتبر در فایل: '+n);const existing=await getAll('logs'),merged=new Map(existing.map(x=>[x.id,x]));for(const l of (Array.isArray(d.logs)?d.logs:[]))if(l&&l.id)merged.set(l.id,l);await snapshot('نسخه اضطراری پیش از بازیابی فایل');const t=reqStore(['customers','requests','payments','logs'],'readwrite');for(const n of ['customers','requests','payments']){const os=t.objectStore(n);os.clear();for(const x of d[n])os.put(x)}const lo=t.objectStore('logs');lo.clear();for(const l of merged.values())lo.put(l);lo.add(logObj('backup_restored','backup',uid(),'بازیابی اطلاعات از فایل پشتیبان',null,{fileName:f.name}));await txDone(t);await refreshAll();toast('بازیابی فایل انجام شد.')}catch(e){console.error(e);toast('بازیابی ناموفق: '+e.message)}};
-async function refreshAll(){await renderCustomers();await renderDebtors();await renderLogs();await renderReports();await showRecent();await renderSnapshots()}
-async function refresh(){await refreshAll();$('dbStatus').textContent='پایگاه داده آماده است · نسخه ساختار ۳';}
-async function init(){try{if(!('indexedDB'in window))throw new Error('مرورگر از IndexedDB پشتیبانی نمی‌کند.');await openDB();await refresh();await renderStorage();if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('SW registration:',e));if(location.protocol==='file:')toast('برای نصب PWA و اجرای آفلاین، یک‌بار از HTTPS یا localhost باز کنید.');}catch(e){console.error(e);$('dbStatus').textContent='خطا در راه‌اندازی پایگاه داده: '+e.message;toast('راه‌اندازی ناموفق: '+e.message)}}
-
-// افزونه مدیریت روزانه، صف انتظار و انصراف؛ داده‌ها در همان IndexedDB موجود نگهداری می‌شوند.
-let dailyMode='today',customerMode='all';
-function balanceForCustomer(cid,rs,ps){const total=rs.filter(r=>r.customerId===cid&&!r.deletedAt&&r.total!==null).reduce((a,r)=>a+(Number(r.total)||0),0);const paid=ps.filter(p=>p.customerId===cid&&!p.deletedAt).reduce((a,p)=>a+(Number(p.amount)||0),0);return total-paid}
-let dailyView='today',dailySort='request';
-async function renderDaily(){
- const [rs,cs,ps]=await Promise.all([getAll('requests'),getAll('customers'),getAll('payments')]);
- const cm=new Map(cs.map(c=>[c.id,c])); const today=dayKey(new Date());
- const paidByRequest=new Map(),paidByCustomer=new Map(); for(const p of ps)if(!p.deletedAt){paidByCustomer.set(p.customerId,(paidByCustomer.get(p.customerId)||0)+(Number(p.amount)||0));if(p.requestId)paidByRequest.set(p.requestId,(paidByRequest.get(p.requestId)||0)+(Number(p.amount)||0));}
- const totalByCustomer=new Map(); for(const r of rs)if(!r.deletedAt&&r.total!=null)totalByCustomer.set(r.customerId,(totalByCustomer.get(r.customerId)||0)+(Number(r.total)||0));
- const unpaid=(c,r)=>r&&r.total!=null?Math.max(0,Number(r.total)-(paidByRequest.get(r.id)||0)):Math.max(0,(totalByCustomer.get(c)||0)-(paidByCustomer.get(c)||0));
- let arr=rs.filter(r=>!r.deletedAt&&!r.cancelledAt&&!r.archivedAt);
- if(dailyView==='today') arr=arr.filter(r=>!r.completedAt&&!r.waitingQueue&&(!r.scheduledDay||r.scheduledDay>=today));
- if(dailyView==='old') arr=arr.filter(r=>!r.completedAt&&!r.waitingQueue&&((r.scheduledDay&&r.scheduledDay<today)||(!r.scheduledDay&&String(r.createdAt||'').slice(0,10)<today)));
- if(dailyView==='waiting') arr=arr.filter(r=>r.waitingQueue&&!r.completedAt);
- if(dailyView==='unpaid') arr=arr.filter(r=>!!r.completedAt&&unpaid(r.customerId,r)>0);
- arr.sort((a,b)=>dailySort==='customer'?String(cm.get(a.customerId)?.name||'').localeCompare(String(cm.get(b.customerId)?.name||''),'fa'):(({فوری:0,عادی:1,'کم‌اهمیت':2}[a.priority]??1)-({فوری:0,عادی:1,'کم‌اهمیت':2}[b.priority]??1))||String(a.createdAt).localeCompare(String(b.createdAt)));
- document.querySelectorAll('[data-daily-view]').forEach(b=>b.className='btn '+(b.dataset.dailyView===dailyView?'':'secondary'));
- $('sortRequest').className='btn small '+(dailySort==='request'?'':'secondary'); $('sortCustomer').className='btn small '+(dailySort==='customer'?'':'secondary');
- $('dailyList').innerHTML=arr.length?arr.map(r=>{const c=cm.get(r.customerId)||{};const pri=r.priority||'کم‌اهمیت';const state=r.completedAt?'انجام شده':r.waitingQueue?'در انتظار انجام':'در جریان';return `<div class="item tapcard priority-${pri==='فوری'?'high':pri==='کم‌اهمیت'?'low':'normal'}" data-edit-daily="${r.id}"><div class="row"><b>${esc(r.description||r.type)}</b><span class="badge">${state}</span></div><div class="meta">${esc(c.name||'مشتری نامشخص')} · ${esc(r.type||'درخواست')} · ${dateFmt(r.createdAt)}</div><div class="meta">${r.total==null?'هزینه تعیین نشده':money(r.total)}${r.completedAt?' · مانده درخواست: '+money(unpaid(c.id,r)):''}</div><div class="actions" style="margin-top:9px"><button class="btn small" style="background:#e8f7f0;color:#16845b" data-pri="کم‌اهمیت" data-id="${r.id}">کم‌اهمیت</button><button class="btn small" style="background:#fff4d6;color:#946200" data-pri="عادی" data-id="${r.id}">عادی</button><button class="btn small" style="background:#fff0f1;color:#c43c4b" data-pri="فوری" data-id="${r.id}">فوری</button>${!r.completedAt&&!r.waitingQueue?`<button class="btn success small" data-complete="${r.id}">تأیید انجام</button><button class="btn secondary small" data-queue="${r.id}">صف انتظار</button>`:''}${r.waitingQueue&&!r.completedAt?`<button class="btn secondary small" data-today="${r.id}">افزودن به امروز</button>`:''}${r.completedAt?`<button class="btn secondary small" data-uncomplete="${r.id}">بازگشت به کارهای امروز</button>`:''}</div></div>`}).join(''):'<div class="empty">در این بخش درخواستی وجود ندارد.</div>';
- $('dailyList').querySelectorAll('[data-edit-daily]').forEach(e=>e.onclick=ev=>{if(ev.target.closest('button'))return;editRequestModal(e.dataset.editDaily,(rs.find(x=>x.id===e.dataset.editDaily)||{}).customerId)});
- const change=async(id,patch,reason)=>{const r=await getOne('requests',id);if(!r)return;try{await snapshot('پیش از '+reason);const u={...r,...patch,updatedAt:now()};await writeAtomic(['requests','logs'],t=>{t.objectStore('requests').put(u);t.objectStore('logs').add(logObj('request_status_changed','request',id,reason,r,u))});await renderDaily();await renderDebtors();showUndo();toast(reason+' ثبت شد.')}catch(e){toast('عملیات ناموفق: '+e.message)}};
- $('dailyList').querySelectorAll('[data-complete]').forEach(b=>b.onclick=()=>change(b.dataset.complete,{completedAt:now(),waitingQueue:false},'تأیید انجام درخواست'));
- $('dailyList').querySelectorAll('[data-queue]').forEach(b=>b.onclick=()=>change(b.dataset.queue,{waitingQueue:true,completedAt:null},'انتقال به انتظار انجام'));
- $('dailyList').querySelectorAll('[data-today]').forEach(b=>b.onclick=()=>change(b.dataset.today,{waitingQueue:false,completedAt:null,scheduledDay:today},'افزودن درخواست به امروز'));
- $('dailyList').querySelectorAll('[data-uncomplete]').forEach(b=>b.onclick=()=>change(b.dataset.uncomplete,{completedAt:null,waitingQueue:false,scheduledDay:today},'بازگشت درخواست به کارهای امروز'));
- $('dailyList').querySelectorAll('[data-pri]').forEach(b=>b.onclick=()=>change(b.dataset.id,{priority:b.dataset.pri},'تغییر اولویت به '+b.dataset.pri));
-}
-
-document.querySelectorAll('[data-daily-view]').forEach(b=>b.onclick=()=>{dailyView=b.dataset.dailyView;renderDaily()});$('sortRequest').onclick=()=>{dailySort='request';renderDaily()};$('sortCustomer').onclick=()=>{dailySort='customer';renderDaily()};
-async function renderCustomers(){const [cs,rs,ps]=await Promise.all([getAll('customers'),getAll('requests'),getAll('payments')]);const q=($('customerFilter').value||'').trim().toLocaleLowerCase('fa');const items=cs.filter(c=>!c.deletedAt&&((c.name||'').toLocaleLowerCase('fa').includes(q)||(c.phone||'').includes(q))).map(c=>({...c,balance:balanceForCustomer(c.id,rs,ps)})).filter(c=>customerMode==='all'||c.balance>0).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));$('allCustomersBtn').className='btn '+(customerMode==='all'?'':'secondary');$('onlyDebtorsBtn').className='btn '+(customerMode==='debtors'?'':'secondary');$('customerList').innerHTML=items.length?items.map(c=>{const cr=rs.filter(r=>r.customerId===c.id&&!r.deletedAt);const active=cr.filter(r=>!r.completedAt&&!r.cancelledAt&&!r.waitingQueue).length;return `<div class="item tapcard" data-open-customer="${c.id}"><div class="row"><b>${esc(c.name)}</b><span class="badge">کد ${esc(c.code)}</span></div><div class="meta">${esc(c.phone||'بدون شماره')} · ${active} درخواست فعال</div><div class="row" style="margin-top:8px"><span class="badge ${c.balance>0?'redbg':'greenbg'}">${c.balance>0?'بدهکار':'تسویه'}</span>${c.cancelledAt?'<span class="badge cancelTag">انصراف داده شده</span>':''}<b class="${c.balance>0?'red':'green'}">${money(Math.max(0,c.balance))}</b></div></div>`}).join(''):'<div class="empty">موردی پیدا نشد.</div>';$('customerList').querySelectorAll('[data-open-customer]').forEach(e=>e.onclick=()=>openCustomer(e.dataset.openCustomer))}
-$('allCustomersBtn').onclick=()=>{customerMode='all';renderCustomers()};$('onlyDebtorsBtn').onclick=()=>{customerMode='debtors';renderCustomers()};
-async function cancelCustomer(id){const c=await getOne('customers',id);if(!c||c.cancelledAt)return;if(!confirm('این مشتری را به‌عنوان انصراف‌داده‌شده علامت‌گذاری می‌کنید؟ هیچ اطلاعاتی حذف نمی‌شود.'))return;try{await snapshot('پیش از ثبت انصراف مشتری '+c.name);const u={...c,cancelledAt:now(),updatedAt:now()};await writeAtomic(['customers','logs'],t=>{t.objectStore('customers').put(u);t.objectStore('logs').add(logObj('customer_cancelled','customer',id,'ثبت انصراف مشتری: '+c.name,c,u))});await openCustomer(id);toast('انصراف مشتری ثبت شد.')}catch(e){toast('ثبت انصراف ناموفق: '+e.message)}}
-// patch customer modal buttons through delegated click; avoid changing historical records
-$('modalRoot').addEventListener('click',e=>{const b=e.target.closest('#cancelCustomer');if(b)cancelCustomer(b.dataset.id)});
-// Daily and customer tabs start on app launch.
-const oldSwitch=switchPage;switchPage=function(name,fromBack=false){oldSwitch(name,fromBack);if(name==='daily')renderDaily();if(name==='customers')renderCustomers()};
-// Add cancellation control to the existing customer case modal after it is rendered.
-const oldOpenCustomer=openCustomer;openCustomer=async function(id){await oldOpenCustomer(id);const c=await getOne('customers',id);if(c&&!$('cancelCustomer')){const head=$('modalRoot').querySelector('.modal .row');if(head){const btn=document.createElement('button');btn.id='cancelCustomer';btn.dataset.id=id;btn.className='btn danger small';btn.textContent=c.cancelledAt?'انصراف ثبت شده':'ثبت انصراف مشتری';if(c.cancelledAt)btn.disabled=true;head.appendChild(btn)}}};
-// Add status fields and queue/priority controls to request editor.
-const oldEditRequest=editRequestModal;editRequestModal=async function(id,cid){await oldEditRequest(id,cid);const r=await getOne('requests',id);const form=$('saveRequest');if(!form)return;const wrap=form.parentElement;const extra=document.createElement('div');extra.innerHTML=`<div class="field"><label>اولویت</label><select id="xPriority"><option>عادی</option><option>فوری</option><option>کم‌اهمیت</option></select></div><div class="field"><label>وضعیت پیگیری</label><select id="xQueue"><option value="0">فعال</option><option value="1">صف انتظار</option></select></div><div class="field"><label>تاریخ پیگیری (اختیاری)</label><input id="xSchedule" type="date"></div>`;wrap.insertBefore(extra,form);$('xPriority').value=r.priority||'عادی';$('xQueue').value=r.waitingQueue?'1':'0';$('xSchedule').value=r.scheduledDay||'';const prior=form.onclick;form.onclick=async()=>{const extraValues={priority:$('xPriority').value,waitingQueue:$('xQueue').value==='1',scheduledDay:$('xSchedule').value||null};await prior();try{const current=await getOne('requests',id);if(!current)return;const u={...current,...extraValues,updatedAt:now()};await writeAtomic(['requests','logs'],t=>{t.objectStore('requests').put(u);t.objectStore('logs').add(logObj('request_followup_updated','request',id,'تغییر پیگیری/اولویت درخواست: '+u.description,current,u))});}catch(e){toast('ذخیره وضعیت پیگیری ناموفق: '+e.message)}};};
-// Updated report includes distinct customers, debtors, cancellations, discount totals.
-renderReports=async function(){const [rs,ps,cs]=await Promise.all([getAll('requests'),getAll('payments'),getAll('customers')]);const from=$('fromDate').value,to=$('toDate').value,within=d=>{const k=dayKey(d);return(!from||k>=from)&&(!to||k<=to)};const rr=rs.filter(r=>!r.deletedAt&&within(r.createdAt)),pp=ps.filter(p=>!p.deletedAt&&within(p.createdAt));const total=rr.reduce((a,r)=>a+(Number(r.total)||0),0),paid=pp.reduce((a,p)=>a+(Number(p.amount)||0),0),activeCustomers=cs.filter(c=>!c.deletedAt&&within(c.createdAt)),debtors=activeCustomers.filter(c=>balanceForCustomer(c.id,rs,ps)>0),cancelled=activeCustomers.filter(c=>!!c.cancelledAt);const discounts=rr.filter(r=>Number(r.discount)>0);$('reportResults').innerHTML=`<div class="stats"><div class="stat">مجموع درخواست‌ها<strong>${rr.length.toLocaleString('fa-IR')}</strong></div><div class="stat">مجموع مشتریان<strong>${activeCustomers.length.toLocaleString('fa-IR')}</strong></div><div class="stat">مشتریان تسویه‌شده<strong>${(activeCustomers.length-debtors.length).toLocaleString('fa-IR')}</strong></div><div class="stat">مشتریان بدهکار<strong class="red">${debtors.length.toLocaleString('fa-IR')}</strong></div><div class="stat">هزینه‌های تعیین‌شده<strong>${money(total)}</strong></div><div class="stat">مبالغ پرداخت‌شده<strong class="green">${money(paid)}</strong></div><div class="stat">کل بدهی<strong class="red">${money(Math.max(0,total-paid))}</strong></div><div class="stat">اختلاف مالی<strong>${money(total-paid)}</strong></div><div class="stat">تعداد تخفیف‌ها<strong>${discounts.length.toLocaleString('fa-IR')}</strong></div><div class="stat">مجموع تخفیف‌ها<strong>${money(discounts.reduce((a,r)=>a+(Number(r.discount)||0),0))}</strong></div><div class="stat">مشتریان انصراف‌داده<strong class="red">${cancelled.length.toLocaleString('fa-IR')}</strong></div></div><div class="item" style="margin-top:10px"><b>مشتریان انصراف‌داده</b><div class="meta">${$('showCancelled').checked?cancelled.map(c=>esc(c.name)).join('، ')||'موردی وجود ندارد':'نمایش فهرست غیرفعال است.'}</div></div>`};
-$('showCancelled').onchange=renderReports;
-const baseRenderDebtors=renderDebtors;renderDebtors=async function(){await baseRenderDebtors();const [rs,cs]=await Promise.all([getAll('requests'),getAll('customers')]);const cm=new Map(cs.map(c=>[c.id,c]));const q=rs.filter(r=>!r.deletedAt&&r.waitingQueue&&!r.completedAt&&!r.cancelledAt).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));$('queueList').innerHTML=q.length?q.map(r=>`<div class="item tapcard" data-qedit="${r.id}"><b>${esc(r.description||r.type)}</b><div class="meta">${esc(cm.get(r.customerId)?.name||'مشتری نامشخص')} · ${esc(r.type||'درخواست')}</div><div class="actions" style="margin-top:8px"><button class="btn success small" data-qrestore="${r.id}">بازگرداندن به روزانه</button></div></div>`).join(''):'<div class="empty">درخواستی در صف انتظار نیست.</div>';$('queueList').querySelectorAll('[data-qedit]').forEach(e=>e.onclick=ev=>{if(!ev.target.closest('button'))editRequestModal(e.dataset.qedit,(rs.find(x=>x.id===e.dataset.qedit)||{}).customerId)});$('queueList').querySelectorAll('[data-qrestore]').forEach(b=>b.onclick=async()=>{const r=await getOne('requests',b.dataset.qrestore);try{await snapshot('پیش از بازگرداندن درخواست از صف انتظار');const u={...r,waitingQueue:false,scheduledDay:dayKey(new Date()),updatedAt:now()};await writeAtomic(['requests','logs'],t=>{t.objectStore('requests').put(u);t.objectStore('logs').add(logObj('request_queue_restored','request',r.id,'بازگرداندن از صف انتظار: '+r.description,r,u))});renderDebtors();renderDaily();toast('درخواست به کارهای روزانه بازگشت.')}catch(e){toast('عملیات ناموفق: '+e.message)}})};
-$('goSnapshots').onclick=()=>{renderSnapshots();$('snapshotList').scrollIntoView({behavior:'smooth'})};$('goLogs').onclick=()=>{renderLogs();$('activityList').scrollIntoView({behavior:'smooth'})};
-// Backup filename in requested short pattern
-const oldExport=$('exportBackup').onclick;$('exportBackup').onclick=async()=>{try{const d=new Date(),pad=n=>String(n).padStart(2,'0'),stamp=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.${pad(d.getHours())}${pad(d.getMinutes())}`;const data={app:'customer-ledger-pwa',schema:3,createdAt:now(),customers:await getAll('customers'),requests:await getAll('requests'),payments:await getAll('payments'),logs:await getAll('logs')};downloadFile(`hesab.backup.${stamp}.json`,data);localStorage.setItem('lastBackupAt',data.createdAt);await writeAtomic(['logs'],t=>t.objectStore('logs').add(logObj('backup_created','backup',uid(),'تهیه فایل پشتیبان',null,{createdAt:data.createdAt})));await renderStorage();toast('فایل پشتیبان تهیه شد.')}catch(e){toast('تهیه پشتیبان ناموفق: '+e.message)}};
-
-
-/* v4 behavior layer */
-let undoButton=null;
-function ensureUndo(){if(undoButton)return;undoButton=document.createElement('button');undoButton.id='quickUndo';undoButton.className='btn';undoButton.textContent='↶ بازگشت به نقطه بازیابی';undoButton.style.cssText='position:fixed;z-index:60;bottom:calc(88px + env(safe-area-inset-bottom));left:14px;box-shadow:0 5px 20px #0003;display:none';document.body.appendChild(undoButton);undoButton.onclick=async e=>{e.stopPropagation();const snaps=(await getAll('snapshots')).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));if(!snaps.length){toast('نقطه بازیابی موجود نیست.');return}await restoreSnapshot(snaps[0].id);undoButton.style.display='none';await renderDaily()};document.addEventListener('click',e=>{if(undoButton.style.display!=='none'&&!e.target.closest('#quickUndo'))undoButton.style.display='none'})}
-function showUndo(){ensureUndo();undoButton.style.display='block'}
-// Display most recent recovery point as a one-tap undo after task status changes.
-ensureUndo();
-// Editor: fixed action bar and corrected field order / blank zero values.
-const editBaseV4=editRequestModal; editRequestModal=async function(id,cid){await editBaseV4(id,cid);const m=$('modalRoot').querySelector('.modal');if(!m)return;m.classList.add('editor-v4');const save=$('saveRequest'),close=$('closeEdit');if(save&&close){const bar=document.createElement('div');bar.className='editorSticky';bar.append(close,save);m.insertBefore(bar,m.firstChild);save.classList.remove('full');save.textContent='ذخیره';close.textContent='بستن';const disc=$('editDiscount'),total=$('editTotal');if(disc&&total){const df=disc.closest('.field'),tf=total.closest('.field');if(df&&tf){tf.parentNode.insertBefore(tf,df);}}if(disc&&Number(disc.value.replace(/,/g,''))===0)disc.value='';}}
-// Customer phone collision: allow a distinct customer name with an already-used phone.
-const createCustomerV4=createCustomer; createCustomer=async function(name,phone,note){const all=await getAll('customers');const sameName=all.find(c=>!c.deletedAt&&c.name.trim().toLocaleLowerCase('fa')===name.trim().toLocaleLowerCase('fa'));if(sameName){if(confirm(`مشتری «${sameName.name}» قبلاً ثبت شده است. درخواست به پرونده او اضافه شود؟`)){chooseCustomer(sameName.id);return sameName}throw new Error('نام مشتری تکراری است.')}const samePhone=phone&&all.find(c=>!c.deletedAt&&c.phone===phone);if(samePhone){const use=confirm(`این شماره قبلاً برای «${samePhone.name}» ثبت شده است.\nتأیید: افزودن درخواست به پرونده او\nلغو: ادامه ثبت مشتری جدید با همین شماره`);if(use){chooseCustomer(samePhone.id);return samePhone}}return createCustomerV4(name,phone,note)};
-// Refresh daily view immediately after a new request is saved.
-const submitV4=$('submitRequest').onclick;$('submitRequest').onclick=async()=>{await submitV4();await renderDaily()};
-// Refresh all visible views on tab focus/visibility return, without requiring tab switching.
-const refreshV4=refreshAll;refreshAll=async()=>{await refreshV4();await renderDaily()};
-// Make the recovery list visually distinguishable by snapshot reason and category.
-const snapV4=renderSnapshots;renderSnapshots=async()=>{await snapV4();$('snapshotList').querySelectorAll('.item').forEach((el,i)=>{const s=(el.textContent||'').toLowerCase();el.style.borderRight='4px solid '+(s.includes('بازیابی')?'#c43c4b':s.includes('پرداخت')?'#16845b':s.includes('درخواست')?'#2856d8':'#d69a22');el.style.background=i===0?'#f4f8ff':'#fff'})};
-
-
-/* v5 targeted workflow and live-refresh corrections */
-let liveRefreshReady=false, liveRefreshPending=false;
-const writeAtomicV5=writeAtomic;
-writeAtomic=async function(stores,mutator){const out=await writeAtomicV5(stores,mutator);if(liveRefreshReady&&!liveRefreshPending){liveRefreshPending=true;setTimeout(async()=>{liveRefreshPending=false;try{await renderDaily();await renderCustomers();await renderDebtors();await renderReports();}catch(e){console.error('Live refresh:',e)}},0)}return out};
-
-/* Compact, full-outline status cards */
-const v5style=document.createElement('style');v5style.textContent=`
-.item{padding:9px 10px;margin-bottom:7px;border-radius:12px;font-size:14px}
-.item .meta{font-size:12px;line-height:1.75}
-.item .row>b,.item> b{font-size:15px}
-.dailyRequest{border:2px solid var(--daily-color,#d7deea)!important;padding:9px 10px;margin-bottom:7px}
-.dailyRequest .requestTitle{font-size:16px;font-weight:800;line-height:1.6}
-.dailyRequest .requestDetail{font-size:13px;line-height:1.8}
-.dailyRequest .actions{gap:6px;margin-top:6px!important}
-.dailyRequest .btn.small{padding:7px 9px;font-size:12px}
-.dailyGroup{border:2px solid #2856d8;border-radius:14px;padding:9px;margin:0 0 10px;background:#f8faff}
-.dailyGroupTitle{font-size:17px;font-weight:900;margin:1px 2px 8px}
-.dailyGroup .dailyRequest{background:white}
-.paymentSticky{position:sticky;top:-18px;z-index:8;background:#fff;padding:8px 0 11px;margin:-18px -15px 12px;padding-right:15px;padding-left:15px;border-bottom:1px solid #dfe5ee;display:flex;gap:7px}
-.paymentSticky button{flex:1;padding:10px 6px;font-size:12px}
-.pay-disabled-look{background:#c43c4b!important;color:white!important;opacity:.65}
-.editorSticky{top:-18px}
-`;
-document.head.appendChild(v5style);
-
-function v5RequestCard(r,c,paidByRequest,paidByCustomer,totalByCustomer){
- const total=r.total==null?null:Number(r.total), requestPaid=paidByRequest.get(r.id)||0;
- const due=total==null?null:Math.max(0,total-requestPaid);
- const color=r.completedAt?'#16845b':r.waitingQueue?'#d69a22':r.scheduledDay&&r.scheduledDay<dayKey(new Date())?'#c43c4b':(r.priority==='فوری'?'#c43c4b':r.priority==='عادی'?'#d69a22':'#16845b');
- const state=r.completedAt?'انجام‌شده':r.waitingQueue?'در انتظار انجام':(r.scheduledDay&&r.scheduledDay<dayKey(new Date())?'مانده از قبل':'در جریان');
- let actions='';
- if(r.completedAt){actions=`<button class="btn small" data-pay-request="${r.id}">پرداخت</button><button class="btn secondary small" data-uncomplete="${r.id}">بازگشت به کارهای امروز</button>`}
- else if(r.waitingQueue || dailyView==='old'){actions=`<button class="btn success small" data-today="${r.id}">افزودن به امروز</button>${r.waitingQueue?'':`<button class="btn secondary small" data-queue="${r.id}">در انتظار انجام</button>`}`}
- else {actions=`<button class="btn small" style="background:#e8f7f0;color:#16845b" data-pri="کم‌اهمیت" data-id="${r.id}">کم‌اهمیت</button><button class="btn small" style="background:#fff4d6;color:#946200" data-pri="عادی" data-id="${r.id}">عادی</button><button class="btn small" style="background:#fff0f1;color:#c43c4b" data-pri="فوری" data-id="${r.id}">فوری</button><button class="btn success small" data-complete="${r.id}">تأیید انجام</button><button class="btn secondary small" data-queue="${r.id}">در انتظار انجام</button>`}
- return `<div class="item tapcard dailyRequest" style="--daily-color:${color}" data-edit-daily="${r.id}"><div class="row"><b class="requestTitle">${esc(r.description||r.type)}</b><span class="badge">${state}</span></div><div class="meta requestDetail">${esc(c.name||'مشتری نامشخص')} · ${esc(r.type||'درخواست')} · ${dateFmt(r.createdAt)}</div><div class="meta requestDetail">${total===null?'هزینه تعیین نشده':'مبلغ: '+money(total)}${r.completedAt?' · مانده درخواست: '+(due===null?'تعیین‌نشده':money(due)):''}</div><div class="actions">${actions}</div></div>`;
-}
-
-renderDaily=async function(){
- const [rs,cs,ps]=await Promise.all([getAll('requests'),getAll('customers'),getAll('payments')]);
- const cm=new Map(cs.map(c=>[c.id,c]));const today=dayKey(new Date());
- const paidByRequest=new Map(),paidByCustomer=new Map(),totalByCustomer=new Map();
- for(const p of ps)if(!p.deletedAt){paidByCustomer.set(p.customerId,(paidByCustomer.get(p.customerId)||0)+(Number(p.amount)||0));if(p.requestId)paidByRequest.set(p.requestId,(paidByRequest.get(p.requestId)||0)+(Number(p.amount)||0))}
- for(const r of rs)if(!r.deletedAt&&r.total!=null)totalByCustomer.set(r.customerId,(totalByCustomer.get(r.customerId)||0)+(Number(r.total)||0));
- let arr=rs.filter(r=>!r.deletedAt&&!r.cancelledAt&&!r.archivedAt);
- if(dailyView==='today')arr=arr.filter(r=>!r.completedAt&&!r.waitingQueue&&(!r.scheduledDay||r.scheduledDay>=today));
- if(dailyView==='old')arr=arr.filter(r=>!r.completedAt&&!r.waitingQueue&&((r.scheduledDay&&r.scheduledDay<today)||(!r.scheduledDay&&String(r.createdAt||'').slice(0,10)<today)));
- if(dailyView==='waiting')arr=arr.filter(r=>r.waitingQueue&&!r.completedAt);
- if(dailyView==='unpaid')arr=arr.filter(r=>!!r.completedAt&&(r.total==null||Math.max(0,Number(r.total)-(paidByRequest.get(r.id)||0))>0));
- arr.sort((a,b)=>dailySort==='request'?String(a.description||a.type||'').localeCompare(String(b.description||b.type||''),'fa'):String(a.createdAt).localeCompare(String(b.createdAt)));
- document.querySelectorAll('[data-daily-view]').forEach(b=>b.className='btn '+(b.dataset.dailyView===dailyView?'':'secondary'));
- $('sortRequest').className='btn small '+(dailySort==='request'?'':'secondary');$('sortCustomer').className='btn small '+(dailySort==='customer'?'':'secondary');
- let html='';
- if(dailySort==='customer'){
-  const groups=new Map();for(const r of arr){if(!groups.has(r.customerId))groups.set(r.customerId,[]);groups.get(r.customerId).push(r)}
-  const sorted=[...groups.entries()].sort((a,b)=>String(cm.get(a[0])?.name||'').localeCompare(String(cm.get(b[0])?.name||''),'fa'));
-  html=sorted.map(([cid,items])=>`<div class="dailyGroup"><div class="dailyGroupTitle">${esc(cm.get(cid)?.name||'مشتری نامشخص')} <span class="badge">${items.length} درخواست</span></div>${items.map(r=>v5RequestCard(r,cm.get(cid)||{},paidByRequest,paidByCustomer,totalByCustomer)).join('')}</div>`).join('');
- }else html=arr.map(r=>v5RequestCard(r,cm.get(r.customerId)||{},paidByRequest,paidByCustomer,totalByCustomer)).join('');
- $('dailyList').innerHTML=html||'<div class="empty">در این بخش درخواستی وجود ندارد.</div>';
- $('dailyList').querySelectorAll('[data-edit-daily]').forEach(e=>e.onclick=ev=>{if(ev.target.closest('button'))return;const r=rs.find(x=>x.id===e.dataset.editDaily);if(r)editRequestModal(r.id,r.customerId)});
- const change=async(id,patch,reason)=>{const r=await getOne('requests',id);if(!r)return;try{await snapshot('پیش از '+reason);const u={...r,...patch,updatedAt:now()};await writeAtomic(['requests','logs'],t=>{t.objectStore('requests').put(u);t.objectStore('logs').add(logObj('request_status_changed','request',id,reason,r,u))});await renderDaily();await renderDebtors();showUndo();toast(reason+' ثبت شد.')}catch(e){toast('عملیات ناموفق: '+e.message)}};
- $('dailyList').querySelectorAll('[data-complete]').forEach(b=>b.onclick=()=>change(b.dataset.complete,{completedAt:now(),waitingQueue:false},'تأیید انجام درخواست'));
- $('dailyList').querySelectorAll('[data-queue]').forEach(b=>b.onclick=()=>change(b.dataset.queue,{waitingQueue:true,completedAt:null},'انتقال به انتظار انجام'));
- $('dailyList').querySelectorAll('[data-today]').forEach(b=>b.onclick=()=>change(b.dataset.today,{waitingQueue:false,completedAt:null,scheduledDay:today},'افزودن درخواست به امروز'));
- $('dailyList').querySelectorAll('[data-uncomplete]').forEach(b=>b.onclick=()=>change(b.dataset.uncomplete,{completedAt:null,waitingQueue:false,scheduledDay:today},'بازگشت درخواست به کارهای امروز'));
- $('dailyList').querySelectorAll('[data-pri]').forEach(b=>b.onclick=()=>change(b.dataset.id,{priority:b.dataset.pri},'تغییر اولویت به '+b.dataset.pri));
- $('dailyList').querySelectorAll('[data-pay-request]').forEach(b=>b.onclick=async()=>{const r=await getOne('requests',b.dataset.payRequest),c=await getOne('customers',r.customerId),requests=rs.filter(x=>x.customerId===c.id&&!x.deletedAt);paymentModal(c,requests,r.id)});
-};
-
-/* Editing always returns to the originating customer file; payment is available in the fixed toolbar. */
-editRequestModal=async function(id,cid){const r=await getOne('requests',id);if(!r)return;const closeToCustomer=()=>openCustomer(cid);
- modal(`<div class="editorSticky"><button class="btn secondary" id="closeEdit">بستن</button><button class="btn ${r.total==null?'pay-disabled-look':'success'}" id="payFromEditor">پرداخت</button><button class="btn" id="saveRequest">ذخیره</button></div><div class="field"><label>نوع درخواست</label><input id="editType" value="${esc(r.type)}"></div><div class="field"><label>شرح درخواست</label><textarea id="editDesc">${esc(r.description)}</textarea></div><div class="field"><label>مبلغ کل (تومان)؛ خالی یعنی تعیین‌نشده</label><input id="editTotal" class="money" inputmode="numeric" value="${r.total===null?'':Number(r.total).toLocaleString('en-US')}"></div><div class="field"><label>تخفیف (تومان)</label><input id="editDiscount" class="money" inputmode="numeric" value="${Number(r.discount||0)?Number(r.discount).toLocaleString('en-US'):''}"></div><div class="field"><label>توضیحات</label><textarea id="editNote">${esc(r.note||'')}</textarea></div><div class="field"><label>اولویت</label><select id="xPriority"><option>کم‌اهمیت</option><option>عادی</option><option>فوری</option></select></div><div class="field"><label>وضعیت درخواست</label><select id="xStatus"><option value="today">کارهای امروز</option><option value="old">مانده از قبل</option><option value="waiting">در انتظار انجام</option><option value="completed">انجام‌شده</option></select></div><div class="field"><label>تاریخ پیگیری (اختیاری)</label><input id="xSchedule" type="date" value="${esc(r.scheduledDay||'')}"></div>`);
- const m=$('modalRoot').querySelector('.modal');m.classList.add('editor-v4');$('editTotal').oninput=()=>formatMoney($('editTotal'));$('editDiscount').oninput=()=>formatMoney($('editDiscount'));$('xPriority').value=r.priority||'کم‌اهمیت';$('xStatus').value=r.completedAt?'completed':r.waitingQueue?'waiting':(r.scheduledDay&&r.scheduledDay<dayKey(new Date())?'old':'today');$('closeEdit').onclick=closeToCustomer;
- $('saveRequest').onclick=async()=>{const status=$('xStatus').value;const u={...r,type:$('editType').value.trim(),description:$('editDesc').value.trim(),total:$('editTotal').value.trim()?num($('editTotal').value):null,discount:num($('editDiscount').value),note:$('editNote').value.trim(),priority:$('xPriority').value,waitingQueue:status==='waiting',completedAt:status==='completed'?(r.completedAt||now()):null,scheduledDay:$('xSchedule').value|| (status==='today'?dayKey(new Date()):null),updatedAt:now()};if(!u.type||!u.description){toast('نوع و شرح ضروری است.');return}try{await snapshot('پیش از اصلاح درخواست');await writeAtomic(['requests','logs'],t=>{t.objectStore('requests').put(u);t.objectStore('logs').add(logObj('request_updated','request',id,'اصلاح درخواست',r,u))});await openCustomer(cid);toast('درخواست اصلاح شد.')}catch(e){toast('اصلاح ناموفق بود: '+e.message)}};
- $('payFromEditor').onclick=async()=>{const latest=await getOne('requests',id);if(latest.total==null){toast('مبلغی تعیین نشده است');return}const all=await getAll('payments'),paid=all.filter(p=>!p.deletedAt&&p.requestId===id).reduce((a,p)=>a+Number(p.amount||0),0),due=Math.max(0,Number(latest.total)-paid);if(due<=0){toast('این درخواست تسویه شده است.');return}const c=await getOne('customers',cid),requests=await getAll('requests');paymentModal(c,requests.filter(x=>x.customerId===cid&&!x.deletedAt),id,due)};
-};
-
-/* Payment dialog: fixed controls, explicit history category, and full-balance settlement. */
-paymentModal=function(c,requests,requestId=null,prefill=null){
- const totals=requests.filter(r=>!r.deletedAt&&r.total!=null).reduce((s,r)=>s+Number(r.total||0),0);
- const openPayments=async()=>{const ps=await getAll('payments');return ps.filter(p=>p.customerId===c.id&&!p.deletedAt)};
- modal(`<div class="paymentSticky"><button class="btn secondary" id="closePay">بستن</button><button class="btn" id="savePayment">ثبت پرداخت</button><button class="btn success" id="settlePay">تسویه شد</button></div><div class="section-title">پرداخت برای ${esc(c.name)}</div><div class="field"><label>مبلغ پرداخت (تومان)</label><input id="payAmount" class="money" inputmode="numeric" placeholder="مبلغ را وارد کنید"></div><div class="field"><label>بابت کدام مورد؟</label><select id="payFor"><option value="">حساب کلی مشتری</option>${requests.filter(r=>!r.deletedAt).map(r=>`<option value="${r.id}">${esc(r.type)} — ${esc(r.description.slice(0,55))}</option>`).join('')}</select></div><div class="field"><label>توضیحات (اختیاری)</label><input id="payNote" placeholder="مثلاً تسویه کامل درخواست"></div><div class="hint" id="payHint">پرداخت کلی از مانده کل مشتری کم می‌شود؛ پرداخت درخواستی در تاریخچه همان درخواست ثبت می‌شود.</div>`);
- $('closePay').onclick=()=>openCustomer(c.id);if(requestId)$('payFor').value=requestId;if(prefill!=null)$('payAmount').value=Number(prefill).toLocaleString('en-US');$('payAmount').oninput=()=>formatMoney($('payAmount'));
- const createPayment=async(amount,forId,note)=>{const p={id:uid(),customerId:c.id,requestId:forId||null,amount,note,createdAt:now(),deletedAt:null};await snapshot('پیش از ثبت پرداخت');await writeAtomic(['payments','logs'],t=>{t.objectStore('payments').add(p);t.objectStore('logs').add(logObj('payment_created','payment',p.id,`ثبت پرداخت ${money(amount)} بابت ${forId?'درخواست: '+(requests.find(r=>r.id===forId)?.description||'درخواست'):'حساب کلی مشتری'}`,null,p))});await openCustomer(c.id);toast('پرداخت ثبت شد.')};
- $('savePayment').onclick=async()=>{const amount=num($('payAmount').value);if(!amount){toast('مبلغ پرداخت را وارد کنید.');return}try{await createPayment(amount,$('payFor').value,$('payNote').value.trim())}catch(e){toast('ثبت پرداخت ناموفق بود: '+e.message)}};
- $('settlePay').onclick=async()=>{try{const ps=await openPayments(),paid=ps.reduce((s,p)=>s+Number(p.amount||0),0),balance=Math.max(0,totals-paid);if(balance<=0){toast('مانده حساب صفر است؛ مبلغی برای تسویه وجود ندارد.');return}const target=$('payFor').value;let amount=balance;if(target){const r=requests.find(x=>x.id===target);if(!r||r.total==null){toast('مبلغی تعیین نشده است');return}const reqPaid=ps.filter(p=>p.requestId===target).reduce((s,p)=>s+Number(p.amount||0),0);amount=Math.max(0,Number(r.total)-reqPaid);if(!amount){toast('این درخواست قبلاً تسویه شده است.');return}}await createPayment(amount,target,$('payNote').value.trim()||'تسویه کامل')}catch(e){toast('تسویه ناموفق بود: '+e.message)}};
-};
-
-/* Customer card active count excludes completed requests; refresh all lists after returning from modal. */
-const renderCustomersV5=renderCustomers;
-renderCustomers=async function(){await renderCustomersV5();};
-window.addEventListener('focus',()=>{if(liveRefreshReady){renderDaily();if(currentPage==='customers')renderCustomers();if(currentPage==='debts')renderDebtors()}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&liveRefreshReady){renderDaily();if(currentPage==='customers')renderCustomers();if(currentPage==='debts')renderDebtors()}});
-
-// default landing page
-switchPage("daily",true);renderDaily();
-init().then(()=>{liveRefreshReady=true;renderDaily()});
-
-/* v6: request-specific payment workflow, editable payment history, release metadata */
-const V6_BUILD = { version: '6.0', date: '2026-12-10' };
-
-function v6RequestNet(r) {
-  if (!r || r.total == null || r.total === '') return null;
-  return Math.max(0, Number(r.total || 0) - Number(r.discount || 0));
-}
-async function v6ValidRequestPayments(requestId) {
-  const all = await getAll('payments');
-  return all.filter(p => p.requestId === requestId && !p.deletedAt && !p.voidedAt);
-}
-async function v6RequestBalance(request) {
-  const net = v6RequestNet(request);
-  if (net == null) return null;
-  const ps = await v6ValidRequestPayments(request.id);
-  return Math.max(0, net - ps.reduce((s,p) => s + Number(p.amount || 0), 0));
-}
-function v6LocalDateTime(value) {
-  const d = value ? new Date(value) : new Date();
-  const pad = n => String(n).padStart(2,'0');
-  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
-function v6DateFromInput(value) {
-  const d = new Date(value);
-  if (!value || Number.isNaN(d.getTime())) throw new Error('تاریخ پرداخت معتبر نیست.');
-  return d.toISOString();
-}
-
-/* Request-specific payment screen. A partial payment is recorded as entered.
-   "تسویه شد" records the exact remaining request balance as a payment event. */
-paymentModal = function(c, requests, requestId = null, prefill = null) {
-  const req = requestId ? requests.find(r => r.id === requestId) : null;
-  const specific = !!req;
-  const title = specific ? `پرداخت درخواست: ${esc(req.description || req.type)}` : `پرداخت حساب ${esc(c.name)}`;
-  const requestOptions = requests.filter(r => !r.deletedAt).map(r =>
-    `<option value="${r.id}">${esc(r.type)} — ${esc(r.description || '').slice(0,55)}</option>`
-  ).join('');
-  modal(`<div class="paymentSticky">
-      <button class="btn secondary" id="closePay">بستن</button>
-      <button class="btn" id="savePayment">ثبت پرداخت</button>
-      <button class="btn success" id="settlePay">تسویه شد</button>
-    </div>
-    <div class="section-title">${title}</div>
-    ${specific ? `<div class="item"><div class="row"><span>مبلغ خالص درخواست</span><b id="payNet">در حال محاسبه...</b></div><div class="row" style="margin-top:7px"><span>پرداخت قبلی</span><b id="payAlready">—</b></div><div class="row" style="margin-top:7px"><span>مانده قابل پرداخت</span><b class="red" id="payDue">—</b></div></div>` : ''}
-    <div class="field"><label>مبلغ دریافتی (تومان)</label><input id="payAmount" class="money" inputmode="numeric" placeholder="مبلغ را وارد کنید"></div>
-    ${specific ? '' : `<div class="field"><label>بابت کدام مورد؟</label><select id="payFor"><option value="">حساب کلی مشتری</option>${requestOptions}</select></div>`}
-    <div class="field"><label>تاریخ و ساعت دریافت</label><input id="payDate" type="datetime-local" value="${v6LocalDateTime()}"></div>
-    <div class="field"><label>توضیحات (اختیاری)</label><input id="payNote" placeholder="توضیحات پرداخت"></div>
-    <div class="hint" id="payHint">${specific ? 'با ثبت پرداخت جزئی، مانده درخواست باقی می‌ماند. با «تسویه شد»، کل مانده باقی‌مانده به‌عنوان پرداخت ثبت می‌شود.' : 'پرداخت حساب کلی به‌عنوان پرداخت مشتری ثبت می‌شود؛ برای تسویه دقیق یک درخواست، از دکمه پرداخت همان درخواست استفاده کنید.'}</div>`);
-  const amountEl = $('payAmount');
-  const getTarget = () => specific ? req.id : ($('payFor').value || null);
-  const closeToFile = () => openCustomer(c.id);
-  $('closePay').onclick = closeToFile;
-  if (!specific && requestId) $('payFor').value = requestId;
-  if (prefill != null) amountEl.value = Number(prefill).toLocaleString('en-US');
-  amountEl.oninput = () => formatMoney(amountEl);
-
-  let currentDue = null;
-  const refreshDue = async () => {
-    if (!specific) return;
-    const latest = await getOne('requests', req.id);
-    if (!latest || latest.total == null) {
-      currentDue = null;
-      $('payNet').textContent = 'تعیین نشده';
-      $('payAlready').textContent = '—';
-      $('payDue').textContent = 'تعیین نشده';
-      $('settlePay').disabled = true;
-      return;
-    }
-    const net = v6RequestNet(latest);
-    const ps = await v6ValidRequestPayments(req.id);
-    const paid = ps.reduce((s,p) => s + Number(p.amount || 0), 0);
-    currentDue = Math.max(0, net - paid);
-    $('payNet').textContent = money(net);
-    $('payAlready').textContent = money(paid);
-    $('payDue').textContent = money(currentDue);
-    $('settlePay').disabled = currentDue <= 0;
-  };
-  if (specific) refreshDue().catch(e => toast('محاسبه مانده ناموفق بود: ' + e.message));
-
-  const persistPayment = async amount => {
-    const target = getTarget();
-    if (!Number.isFinite(amount) || amount <= 0) throw new Error('مبلغ دریافتی را وارد کنید.');
-    if (specific) {
-      const latest = await getOne('requests', req.id);
-      if (!latest || latest.total == null) throw new Error('مبلغی برای این درخواست تعیین نشده است.');
-      const due = await v6RequestBalance(latest);
-      if (due == null || due <= 0) throw new Error('این درخواست قبلاً تسویه شده است.');
-      if (amount > due) throw new Error('مبلغ دریافتی از مانده درخواست بیشتر است.');
-    }
-    const p = {
-      id: uid(), customerId: c.id, requestId: target, amount,
-      note: $('payNote').value.trim(), createdAt: v6DateFromInput($('payDate').value),
-      deletedAt: null, voidedAt: null
-    };
-    await snapshot('پیش از ثبت پرداخت');
-    await writeAtomic(['payments','logs'], t => {
-      t.objectStore('payments').add(p);
-      const reqName = target ? (requests.find(r => r.id === target)?.description || 'درخواست') : 'حساب کلی مشتری';
-      t.objectStore('logs').add(logObj('payment_created','payment',p.id,
-        `ثبت پرداخت ${money(amount)} بابت ${target ? 'درخواست: '+reqName : 'حساب کلی مشتری'}`, null, p));
-    });
-    await openCustomer(c.id);
-    toast('پرداخت ثبت شد.');
-  };
-
-  $('savePayment').onclick = async () => {
-    try {
-      await persistPayment(num(amountEl.value));
-    } catch (e) { toast('ثبت پرداخت ناموفق بود: ' + e.message); }
-  };
-  $('settlePay').onclick = async () => {
-    try {
-      if (!specific) {
-        toast('برای تسویه خودکار، پرداخت را از داخل همان درخواست باز کنید.');
-        return;
-      }
-      await refreshDue();
-      if (currentDue == null) { toast('مبلغی برای این درخواست تعیین نشده است.'); return; }
-      if (currentDue <= 0) { toast('این درخواست قبلاً تسویه شده است.'); return; }
-      amountEl.value = currentDue.toLocaleString('en-US');
-      // One explicit action: fill the received amount with the exact outstanding
-      // request balance and record it as a payment, so the request becomes settled.
-      if (!confirm(`مبلغ ${money(currentDue)} به‌عنوان دریافتی ثبت و این درخواست تسویه شود؟`)) return;
-      await persistPayment(currentDue);
-    } catch (e) { toast('تسویه ناموفق بود: ' + e.message); }
-  };
-};
-
-/* Add a payment editor to every active payment in the customer-file history.
-   Original payment rows are retained; edits are logged with before/after values. */
-async function v6EditPaymentModal(paymentId, customerId) {
-  const p = await getOne('payments', paymentId);
-  if (!p || p.deletedAt || p.voidedAt) { toast('این پرداخت فعال نیست و قابل ویرایش نیست.'); return; }
-  const customer = await getOne('customers', customerId);
-  if (!customer) return;
-  const requests = (await getAll('requests')).filter(r => r.customerId === customerId && !r.deletedAt);
-  modal(`<div class="paymentSticky">
-      <button class="btn secondary" id="cancelPaymentEdit">بستن</button>
-      <button class="btn" id="savePaymentEdit">ذخیره تغییرات</button>
-    </div>
-    <div class="section-title">ویرایش پرداخت</div>
-    <div class="field"><label>مبلغ دریافتی (تومان)</label><input id="editPayAmount" class="money" inputmode="numeric" value="${Number(p.amount || 0).toLocaleString('en-US')}"></div>
-    <div class="field"><label>بابت</label><select id="editPayFor"><option value="">حساب کلی مشتری</option>${requests.map(r => `<option value="${r.id}">${esc(r.type)} — ${esc(r.description || '').slice(0,55)}</option>`).join('')}</select></div>
-    <div class="field"><label>تاریخ و ساعت</label><input id="editPayDate" type="datetime-local" value="${v6LocalDateTime(p.createdAt)}"></div>
-    <div class="field"><label>توضیحات</label><input id="editPayNote" value="${esc(p.note || '')}"></div>`);
-  $('editPayFor').value = p.requestId || '';
-  $('editPayAmount').oninput = () => formatMoney($('editPayAmount'));
-  $('cancelPaymentEdit').onclick = () => openCustomer(customerId);
-  $('savePaymentEdit').onclick = async () => {
-    const amount = num($('editPayAmount').value);
-    if (!amount) { toast('مبلغ پرداخت باید بیشتر از صفر باشد.'); return; }
-    const target = $('editPayFor').value || null;
-    const after = {...p, amount, requestId: target, createdAt: v6DateFromInput($('editPayDate').value), note: $('editPayNote').value.trim(), updatedAt: now()};
-    try {
-      if (target) {
-        const targetRequest = await getOne('requests', target);
-        if (!targetRequest || targetRequest.customerId !== customerId) throw new Error('درخواست انتخاب‌شده متعلق به این مشتری نیست.');
-        if (targetRequest.total == null) throw new Error('برای درخواست انتخاب‌شده هنوز مبلغی تعیین نشده است.');
-        const others = (await getAll('payments')).filter(x => x.id !== p.id && x.requestId === target && !x.deletedAt && !x.voidedAt);
-        const dueBeforeThisPayment = Math.max(0, v6RequestNet(targetRequest) - others.reduce((s,x) => s + Number(x.amount || 0),0));
-        if (amount > dueBeforeThisPayment) throw new Error('مجموع پرداخت‌ها از مبلغ خالص درخواست بیشتر می‌شود.');
-      }
-      await snapshot('پیش از ویرایش پرداخت');
-      await writeAtomic(['payments','logs'], t => {
-        t.objectStore('payments').put(after);
-        t.objectStore('logs').add(logObj('payment_updated','payment',p.id,'ویرایش پرداخت '+money(p.amount)+' به '+money(amount),p,after));
-      });
-      await openCustomer(customerId);
-      toast('پرداخت ویرایش شد.');
-    } catch (e) { toast('ویرایش پرداخت ناموفق بود: ' + e.message); }
-  };
-}
-
-/* Keep the existing customer case behavior and append the edit action beside void. */
-const v6OpenCustomerBase = openCustomer;
-openCustomer = async function(id) {
-  await v6OpenCustomerBase(id);
-  $('modalRoot').querySelectorAll('[data-void-payment]').forEach(voidBtn => {
-    const item = voidBtn.closest('.item');
-    if (!item || item.querySelector('[data-edit-payment]')) return;
-    const editBtn = document.createElement('button');
-    editBtn.type = 'button';
-    editBtn.className = 'btn secondary small';
-    editBtn.dataset.editPayment = voidBtn.dataset.voidPayment;
-    editBtn.textContent = 'ویرایش پرداخت';
-    editBtn.style.marginTop = '7px';
-    voidBtn.parentElement.appendChild(editBtn);
-    editBtn.onclick = () => v6EditPaymentModal(editBtn.dataset.editPayment, id);
-  });
-};
-
-/* The editor's Payment action must use the current request-specific balance,
-   including discount and all valid payments, not a stale gross total. */
-const v6EditRequestBase = editRequestModal;
-editRequestModal = async function(id, cid) {
-  await v6EditRequestBase(id, cid);
-  const payBtn = $('payFromEditor');
-  if (payBtn) {
-    const updatePaymentButton = async () => {
-      const totalRaw = $('editTotal')?.value?.trim() || '';
-      const total = totalRaw ? num(totalRaw) : null;
-      const discount = num($('editDiscount')?.value || '');
-      if (total == null || total <= 0 || total - discount <= 0) {
-        payBtn.classList.add('pay-disabled-look');
-        payBtn.classList.remove('success');
-        payBtn.dataset.blocked = '1';
-      } else {
-        payBtn.classList.remove('pay-disabled-look');
-        payBtn.classList.add('success');
-        payBtn.dataset.blocked = '0';
-      }
-    };
-    $('editTotal')?.addEventListener('input', updatePaymentButton);
-    $('editDiscount')?.addEventListener('input', updatePaymentButton);
-    await updatePaymentButton();
-    payBtn.onclick = async () => {
-      const totalRaw = $('editTotal').value.trim();
-      if (!totalRaw) { toast('مبلغی تعیین نشده است'); return; }
-      const total = num(totalRaw), discount = num($('editDiscount').value);
-      if (total - discount <= 0) { toast('مبلغ خالص درخواست باید بیشتر از صفر باشد.'); return; }
-      const latest = await getOne('requests', id);
-      const currentTotal = latest?.total == null ? null : Number(latest.total);
-      const currentDiscount = Number(latest?.discount || 0);
-      // Do not pay against unsaved values: save the edited request first, then open payment.
-      if (currentTotal !== total || currentDiscount !== discount) {
-        toast('ابتدا مبلغ و تخفیف را با دکمه ذخیره ثبت کنید؛ سپس پرداخت را انجام دهید.');
-        return;
-      }
-      const due = await v6RequestBalance(latest);
-      if (due == null) { toast('مبلغی تعیین نشده است'); return; }
-      if (due <= 0) { toast('این درخواست قبلاً تسویه شده است.'); return; }
-      const customer = await getOne('customers', cid);
-      const allRequests = (await getAll('requests')).filter(r => r.customerId === cid && !r.deletedAt);
-      paymentModal(customer, allRequests, id, due);
-    };
-  }
-};
-
-/* Settings build stamp is deliberately visible in the page itself. */
-const settingsHeading = $('page-settings')?.querySelector('.heading');
-if (settingsHeading && !settingsHeading.nextElementSibling?.querySelector('[data-build-version]')) {
-  const stamp = document.createElement('div');
-  stamp.className = 'card';
-  stamp.innerHTML = `<div class="row"><b>نسخه برنامه ${V6_BUILD.version}</b><span class="badge">تاریخ ساخت ${V6_BUILD.date}</span></div>`;
-  stamp.dataset.buildVersion = V6_BUILD.version;
-  settingsHeading.insertAdjacentElement('afterend', stamp);
-}
-
-/* Versioned cache name; keep IndexedDB database name/schema unchanged. */
-
-})();
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],
+D9=s=>String(s).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)),
+num=s=>+D9(s).replace(/\D/g,'')||0,fa=n=>(+n).toLocaleString('fa-IR'),f=n=>fa(n)+' تومان',
+nz=s=>D9(s).replace(/ي/g,'ی').replace(/ك/g,'ک').trim().replace(/\s+/g,' '),
+ph=p=>p.replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]),
+ts=t=>new Date(t).toLocaleString('fa-IR-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}),
+uid=()=>Date.now()*1000+Math.floor(Math.random()*1000),day=()=>{const d=new Date();return d.getFullYear()*400+d.getMonth()*32+d.getDate()},
+FIN=['done','unpaid','closed'],put=(s,v)=>({s,k:v.id,v}),ST=['cus','job','pay','log'];
+let db,S={cus:[],job:[],pay:[]},V={},PM={},CM={},tab=0,vw=0,cv=0,sl=0,lq=0,sel=null,ARM=0,TM,RF={a:null,b:null};
+const rq=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}),
+getAll=s=>rq(db.transaction(s).objectStore(s).getAll()),getOne=(s,k)=>rq(db.transaction(s).objectStore(s).get(k));
+function view(st){const pm={},v={};st.pay.forEach(p=>pm[p.j]=(pm[p.j]||0)+p.v);st.cus.forEach(c=>v[c.id]={d:0,cr:0});
+st.job.forEach(j=>{if(j.del||j.a==null||!v[j.c])return;const p=pm[j.id]||0,x=v[j.c];if(p>j.a)x.cr+=p-j.a;else if(FIN.includes(j.st))x.d+=j.a-p});
+for(const k in v)v[k].n=v[k].d-v[k].cr;return[v,pm]}
+function upd(){[V,PM]=view(S);CM={};S.cus.forEach(c=>CM[c.id]=c)}
+async function load(){for(const s of['cus','job','pay'])S[s]=await getAll(s);upd()}
+function trim(){const t=db.transaction('log','readwrite');let n=0;t.objectStore('log').openCursor(null,'prev').onsuccess=e=>{const c=e.target.result;if(!c)return;const v=c.value;if(v.rp){if(++n>200){delete v.rp;c.update(v)}}else if(n>200)return;c.continue()}}
+async function tx(ops,label,type){try{
+const sh={cus:[...S.cus],job:[...S.job],pay:[...S.pay]},ap=o=>{const a=sh[o.s],i=a.findIndex(x=>x.id==o.k);if(o.v===undefined){if(i>=0)a.splice(i,1)}else if(i>=0)a[i]=o.v;else a.push(o.v)};
+ops.forEach(ap);const n=Date.now(),v2=view(sh)[0];
+sh.cus.forEach(c=>{const x=v2[c.id].n,nc={...c};nc.td=x>0?(c.td||n):0;nc.tc=x<0?(c.tc||n):0;if(nc.td!=(c.td||0)||nc.tc!=(c.tc||0)){const o=put('cus',nc);ops.push(o);ap(o)}});
+const seen={},rp=[];ops.forEach(o=>{const key=o.s+o.k;if(seen[key])return;seen[key]=1;rp.push({s:o.s,k:o.k,b:S[o.s].find(x=>x.id==o.k)})});
+const t=db.transaction(ST,'readwrite');ops.forEach(o=>{const s=t.objectStore(o.s);o.v===undefined?s.delete(o.k):s.put(o.v)});
+let e=null;if(type!='q'){e={id:uid(),t:n,y:type,l:label,rp};t.objectStore('log').put(e)}
+await new Promise((ok,no)=>{t.oncomplete=ok;t.onerror=()=>no(t.error);t.onabort=()=>no(t.error||'قطع شد')});
+S.cus=sh.cus;S.job=sh.job;S.pay=sh.pay;upd();if(e)trim();return e||true
+}catch(x){toast('خطا در ذخیره‌سازی؛ هیچ تغییری ثبت نشد: '+(x&&x.message||x),1);return null}}
+function toast(t,e,u){$$('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast'+(e?' er':'');d.innerHTML=t+(u?`<u onclick="rest(${u})">↩ برگردان</u>`:'');$('#app').append(d);clearTimeout(TM);TM=setTimeout(()=>d.remove(),e?6000:4000)}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.toast'))$$('.toast').forEach(x=>x.remove())},true);
+async function rest(id){const e=await getOne('log',id);if(!e||!e.rp||!e.rp.length)return toast('این نقطه بازیابی دیگر وجود ندارد',1);const r=await tx(e.rp.map(x=>({s:x.s,k:x.k,v:x.b})),'بازیابی: '+e.l,'restore');if(r){cl();render();toast('بازیابی شد',0,r.id)}}
+const J=()=>S.job.filter(j=>!j.del),nm=c=>{const x=CM[c];return x.n+(x.k>1?' '+fa(x.k):'')},
+jc=j=>{const p=PM[j.id]||0;return j.a==null?0:p>j.a?-(p-j.a):FIN.includes(j.st)?j.a-p:0},
+nt=c=>{const n=V[c].n;return n>0?`<b style="color:#dc2626">بدهکار ${f(n)}</b>`:n<0?`<b style="color:#16a34a">بستانکار ${f(-n)}</b>`:'تسویه'},
+mt=(name,q)=>{const qs=nz(q).split(' ').filter(Boolean),ws=nz(name).split(' ');return qs.every(x=>ws.some(w=>w.startsWith(x)))},
+minO=()=>Math.min(0,...J().filter(x=>x.st=='today'&&!x.bl).map(x=>x.o));
+function card(r,m,rk){const col={T:r.bl?'#f59e0b':'#2563eb',C:'#d9a400',S:'#8b5cf6',D:'#16a34a',U:'#dc2626'}[m],c=CM[r.c],n=V[r.c].n-jc(r),i=r.id,p=PM[i]||0;
+const B={T:`<button class="b g" onclick="fin(${i})">✓ انجام شد</button><button class="b" onclick="mv(${i},'srch')">به صف جست‌وجو</button>`,
+S:`<button class="b g" onclick="fin(${i})">✓ انجام شد</button><button class="b" onclick="mv(${i},'today')">به امروز</button>`,
+C:`<button class="b g" onclick="mv(${i},'today')">به امروز</button><button class="b" onclick="mv(${i},'srch')">به صف جست‌وجو</button>`,
+D:`<button class="b bl" onclick="pay(${i})">دریافت پول</button><button class="b g" ${r.a==null?'disabled':''} onclick="settle(${i})">تسویه کامل</button><button class="b" onclick="mv(${i},'unpaid')">پرداخت نشده</button>`};
+B.U=`<button class="b bl" onclick="pay(${i})">دریافت پول</button><button class="b g" ${r.a==null?'disabled':''} onclick="settle(${i})">تسویه کامل</button>`;
+return `<div class="card ${r.bl?'bk':''} ${m=='C'?'sub':''}" data-i="${i}" data-b="${r.bl?1:0}" style="--c:${col}"><div class="rw">${(m=='T'||m=='S')&&!r.bl?'<span class="hd" onpointerdown="drag(event,this)">⠿</span>':''}<b class="tt">${r.t}</b>${m=='T'?`<button class="sw ${r.bl?'on':''}" onclick="tg(${i})">${r.bl?fa(rk):'🔔'}</button>`:''}</div>
+<div class="rw"><span>${nm(r.c)}</span>${c.p?`<button class="b ph" onclick="call(${r.c})">${ph(c.p)}</button>`:''}</div>${r.ad?`<div class="det">📍 ${r.ad}</div>`:''}
+<div class="rw">${r.a!=null?`<span>مبلغ: <b>${f(r.a)}</b>${p?` · دریافت: <b>${f(p)}</b>`:''}</span>`:(m=='D'||m=='U')?'<span class="chip">مبلغ نامشخص</span>':'<span></span>'}${n?`<span class="chip" style="color:${n>0?'#dc2626':'#16a34a'}">${n>0?'بدهی قبلی':'بستانکار'} ${f(Math.abs(n))}</span>`:''}</div><div class="seg">${B[m]}</div></div>`}
+function daily(){const L=J(),td=day(),T0=L.filter(j=>j.st=='today'&&j.dy>=td),Bk=T0.filter(j=>j.bl).sort((a,b)=>a.bl-b.bl),T=[...Bk,...T0.filter(j=>!j.bl).sort((a,b)=>a.o-b.o)],S1=L.filter(j=>j.st=='srch').sort((a,b)=>a.o-b.o),Cc=L.filter(j=>j.st=='today'&&j.dy<td),Dn=L.filter(j=>j.st=='done').sort((a,b)=>b.at-a.at),U=L.filter(j=>j.st=='unpaid').sort((a,b)=>b.at-a.at),Q=[['امروز',T,'T'],['در جست‌وجو',S1,'S'],['انجام‌شده',Dn,'D'],['پرداخت‌نشده',U,'U']],q=Q[vw];
+let h=`<div class="mu">${new Date().toLocaleDateString('fa-IR-u-ca-persian',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div><div class="seg tabs">${Q.map((x,k)=>`<button class="b ${vw==k?'on':''}" onclick="vw=${k};render()">${x[0]} ${fa(x[1].length)}</button>`).join('')}</div>`;
+if(!vw&&Cc.length)h+=`<div class="card" style="--c:#d9a400"><b>از روزهای قبل مانده (${fa(Cc.length)})</b><div class="mu">هر کدام را خودتان انتخاب کنید</div>${Cc.map(r=>card(r,'C')).join('')}</div>`;
+return h+`<div id="ls">${q[1].map(r=>card(r,q[2],Bk.indexOf(r)+1)).join('')||'<p class="mu">موردی نیست.</p>'}</div>`}
+async function tg(i){const j=S.job.find(x=>x.id==i);await tx([put('job',j.bl?{...j,bl:0,o:minO()-1}:{...j,bl:Math.max(0,...J().map(x=>x.bl||0))+1})],'','q');render()}
+async function mv(i,st){const j=S.job.find(x=>x.id==i),o=st=='today'?minO()-1:Date.now(),e=await tx([put('job',{...j,st,o,bl:0,at:Date.now(),dy:st=='today'?day():j.dy})],(st=='today'?'انتقال به امروز: ':st=='srch'?'انتقال به صف جست‌وجو: ':'انتقال به پرداخت‌نشده: ')+j.t,'st');if(e){render();toast('انجام شد',0,e.id)}}
+async function fin(i){const j=S.job.find(x=>x.id==i),e=await tx([put('job',{...j,st:'done',bl:0,at:Date.now()})],'انجام شد: '+j.t,'st');if(e){render();toast('انجام شد؛ در انجام‌شده‌ها',0,e.id)}}
+function drag(e,h){e.preventDefault();const el=h.closest('.card'),L=el.parentNode;h.setPointerCapture(e.pointerId);el.style.opacity=.7;
+h.onpointermove=ev=>{const t=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.card[data-i]');if(!t||t==el||t.parentNode!=L||t.dataset.b=='1')return;L.insertBefore(t,t.compareDocumentPosition(el)&4?el.nextSibling:el)};
+h.onpointerup=async()=>{h.onpointermove=h.onpointerup=null;await tx($$('#ls>.card[data-b="0"]').map((x,k)=>put('job',{...S.job.find(j=>j.id==x.dataset.i),o:k})),'','q');render()}}
+function ov(h){$('#ov')?.remove();const d=document.createElement('div');d.className='ov';d.id='ov';d.innerHTML=h;$('#app').append(d)}
+const cl=()=>$('#ov')?.remove();
+function call(c){ov(`<div class="pad"><h3>تماس با ${nm(c)}؟</h3><p dir="ltr" style="text-align:right">${ph(CM[c].p)}</p><button class="b g big" onclick="location.href='tel:${CM[c].p}'">تماس</button><button class="b big" onclick="cl()">انصراف</button></div>`)}
+function pay(i){const r=S.job.find(x=>x.id==i),p=PM[i]||0;ov(`<div class="bar"><button class="b" onclick="cl()">انصراف</button><button class="b g" onclick="pdn(${i})">پرداخت شد</button></div><div class="pad"><b>${r.t}</b><div class="mu">${nm(r.c)}${p?' · قبلاً دریافت: '+f(p):''}</div><label>مبلغ درخواست (تومان)</label><input id="pa" inputmode="numeric" value="${r.a??''}" oninput="up(${i})"><label>مبلغ دریافت‌شده از مشتری</label><input id="pr" inputmode="numeric" oninput="up(${i})"><div class="sum" id="su">—</div></div>`)}
+function up(i){const a=num($('#pa').value),d=a-(PM[i]||0)-num($('#pr').value);$('#su').innerHTML=!a?'—':d>0?`<span style="color:#dc2626">مانده: ${f(d)} (بدهکار)</span>`:d<0?`<span style="color:#16a34a">مازاد: ${f(-d)} (بستانکار)</span>`:'<span style="color:#16a34a">تسویه کامل</span>'}
+async function pdn(i){const r=S.job.find(x=>x.id==i),a=num($('#pa').value),v=num($('#pr').value);if(!a)return toast('مبلغ درخواست را وارد کنید',1);if(!v)return toast('مبلغ دریافتی را وارد کنید',1);
+const e=await tx([put('job',{...r,a,st:'closed',bl:0,at:Date.now()}),put('pay',{id:uid(),j:i,c:r.c,v,t:Date.now(),n:'دریافت'})],'دریافت '+f(v)+' · '+r.t,'pay');if(e){cl();render();toast('ثبت شد · '+nm(r.c)+': '+nt(r.c).replace(/<[^>]+>/g,''),0,e.id)}}
+async function settle(i){const r=S.job.find(x=>x.id==i),v=r.a-(PM[i]||0),ops=[put('job',{...r,st:'closed',bl:0,at:Date.now()})];if(v>0)ops.push(put('pay',{id:uid(),j:i,c:r.c,v,t:Date.now(),n:'تسویه کامل'}));const e=await tx(ops,'تسویه کامل: '+r.t,'pay');if(e){render();toast('تسویه شد',0,e.id)}}
+const hit=(c,q)=>!q||mt(c.n,q)||c.p.includes(D9(q))||J().some(j=>j.c==c.id&&j.t.includes(q)),
+row=c=>`<div class="card" style="--c:${V[c.id].n>0?'#dc2626':V[c.id].n<0?'#16a34a':'var(--ln)'}" onclick="lg(${c.id})"><div class="rw"><b>${nm(c.id)}</b><span>${nt(c.id)}</span></div><div class="mu" dir="ltr" style="text-align:right">${ph(c.p)}</div></div>`,
+cuL=q=>(cv==0?[...S.cus].sort((a,b)=>b.ta-a.ta):cv==1?S.cus.filter(c=>V[c.id].n>0).sort((a,b)=>b.td-a.td):S.cus.filter(c=>V[c.id].n<0).sort((a,b)=>b.tc-a.tc)).filter(c=>hit(c,q));
+function cus(){const de=S.cus.filter(c=>V[c.id].n>0),cr=S.cus.filter(c=>V[c.id].n<0),sD=de.reduce((s,c)=>s+V[c.id].n,0),sC=-cr.reduce((s,c)=>s+V[c.id].n,0),
+nj=J().filter(j=>j.a!=null&&(PM[j.id]||0)<j.a&&FIN.includes(j.st)).length,
+sm=[`${fa(S.cus.length)} مشتری · بدهکاری ${f(sD)} · بستانکاری ${f(sC)}`,`${fa(de.length)} مشتری بدهکار · ${fa(nj)} درخواست پرداخت‌نشده · جمع بدهی ${f(sD)}`,`${fa(cr.length)} مشتری بستانکار · جمع بستانکاری ${f(sC)}`];
+return `<input placeholder="جست‌وجو: نام، شماره یا اسم کار" oninput="$('#cl').innerHTML=cuL(this.value).map(row).join('')"><div class="seg tabs">${['همه','بدهکاران','بستانکاران'].map((n,k)=>`<button class="b ${cv==k?'on':''}" onclick="cv=${k};render()">${n} ${fa([S.cus,de,cr][k].length)}</button>`).join('')}</div><div class="card" style="--c:var(--ln)"><b>${sm[cv]}</b></div><div id="cl">${cuL('').map(row).join('')||'<p class="mu">موردی نیست.</p>'}</div>`}
+function lg(c){const x=CM[c],js=J().filter(j=>j.c==c).sort((a,b)=>b.ct-a.ct),SO={today:'امروز',srch:'در جست‌وجو',done:'انجام‌شده',unpaid:'پرداخت‌نشده',closed:'بسته‌شده'};
+ov(`<div class="bar"><button class="b" onclick="cl()">بستن</button><button class="b g" onclick="sv(${c})">ذخیره</button></div><div class="pad"><label>نام</label><input id="fn" value="${x.n}"><label>شماره تلفن</label><input id="fp" inputmode="tel" value="${x.p}"><div class="card" style="--c:${V[c].n>0?'#dc2626':V[c].n<0?'#16a34a':'var(--ln)'}"><div class="mu">مانده حساب</div><div style="font-size:20px">${nt(c)}</div></div><h3>درخواست‌ها</h3>${js.map(r=>`<div class="card sub jr" data-j="${r.id}" style="--c:${FIN.includes(r.st)?'#16a34a':'#8b5cf6'}"><div class="mu">${ts(r.ct)}</div><input data-f="t" value="${r.t}"><input data-f="ad" placeholder="آدرس" value="${r.ad||''}"><div class="grid"><label>مبلغ تعیین‌شده<input data-f="a" inputmode="numeric" value="${r.a??''}"></label><label>پرداخت‌شده<input data-f="pd" inputmode="numeric" value="${PM[r.id]||0}"></label></div><select data-f="st">${Object.keys(SO).map(k=>`<option value="${k}" ${r.st==k?'selected':''}>${SO[k]}</option>`).join('')}</select><label><input type="checkbox" data-f="del">حذف این درخواست (قابل بازیابی)</label></div>`).join('')||'<p class="mu">درخواستی نیست.</p>'}</div>`)}
+async function sv(c){const n=nz($('#fn').value);if(!n)return toast('نام را وارد کنید',1);const ops=[put('cus',{...CM[c],n,p:D9($('#fp').value).replace(/\D/g,'')})];
+$$('.jr').forEach(el=>{const j=S.job.find(x=>x.id==el.dataset.j),g=k=>el.querySelector('[data-f='+k+']'),pv=num(g('pd').value),old=PM[j.id]||0,st=g('st').value;
+ops.push(put('job',{...j,t:g('t').value.trim()||j.t,ad:g('ad').value.trim(),a:g('a').value.trim()===''?null:num(g('a').value),st,bl:st==j.st?j.bl:0,at:st==j.st?j.at:Date.now(),del:g('del').checked?1:0}));
+if(pv!=old)ops.push(put('pay',{id:uid(),j:j.id,c,v:pv-old,t:Date.now(),n:'ویرایش'}))});
+const e=await tx(ops,'ویرایش پرونده: '+n,'edit');if(e){cl();render();toast('ذخیره شد',0,e.id)}}
+const nw=()=>`<h3>ثبت درخواست</h3><input id="nn" placeholder="نام مشتری" oninput="sgf()"><div id="sg" class="seg"></div><input id="np" placeholder="شماره تلفن (اختیاری)" inputmode="tel"><input id="nt" placeholder="درخواست: مثلاً خرید فلان کالا"><input id="na" inputmode="numeric" placeholder="مبلغ (اختیاری)"><input id="nr" inputmode="numeric" placeholder="پیش‌پرداخت (اختیاری)"><textarea id="nd" rows="2" placeholder="جزئیات: آدرس، توضیحات"></textarea><label><input type="checkbox" id="no">بدهی قدیمی (انجام‌شده، پرداخت‌نشده)</label><button class="b g big" onclick="reg()">ثبت</button>`;
+function sgf(){const v=$('#nn').value;sel=null;const l=v.trim()?S.cus.filter(c=>mt(nm(c.id),v)):[];$('#sg').innerHTML=l.length?`<span class="mu" style="width:100%">مشتری مشابه؛ برای ثبت در پرونده او لمس کنید:</span>`+l.slice(0,6).map(c=>`<button class="b" onclick="pk(${c.id})">${nm(c.id)}${c.p?' · '+ph(c.p):''}</button>`).join(''):''}
+function pk(i){sel=i;$('#nn').value=nm(i);$('#np').value=CM[i].p;$('#sg').innerHTML=`<span class="chip">ثبت در پرونده «${nm(i)}»</span>`}
+function reg(){const n=nz($('#nn').value),t=$('#nt').value.trim(),p=D9($('#np').value).replace(/\D/g,'');if(!n||!t)return toast('نام مشتری و درخواست را وارد کنید',1);if(sel!=null)return add(sel);
+const cs=S.cus.filter(c=>nz(c.n)==n),same=cs.find(c=>p&&c.p==p);if(!cs.length)return add(-1);if(same)return add(same.id);if(p&&cs.every(c=>c.p&&c.p!=p))return add(-1);
+ov(`<div class="pad"><h3>مشتری با این نام قبلاً ثبت شده</h3><p class="mu">ثبت شود در:</p>${cs.map(c=>`<button class="b big" onclick="cl();add(${c.id})">پرونده ${nm(c.id)}${c.p?' · '+ph(c.p):''}</button>`).join('')}<button class="b g big" onclick="cl();add(-1)">مشتری جدید</button><button class="b big" onclick="cl()">انصراف</button></div>`)}
+async function add(c){const n=nz($('#nn').value),p=D9($('#np').value).replace(/\D/g,''),now=Date.now(),ops=[];
+if(c<0){const k=S.cus.filter(x=>nz(x.n)==n).length;c=uid();ops.push(put('cus',{id:c,n,p,k:k?k+1:0,ta:now,td:0,tc:0}))}else ops.push(put('cus',{...CM[c],ta:now}));
+const id=uid(),pd=num($('#nr').value),old=$('#no').checked;ops.push(put('job',{id,c,t:$('#nt').value.trim(),ad:$('#nd').value.trim(),a:$('#na').value?num($('#na').value):null,st:old?'unpaid':'today',bl:0,o:minO()-1,at:now,ct:now,dy:day()}));
+if(pd)ops.push(put('pay',{id:uid(),j:id,c,v:pd,t:now,n:'پیش‌پرداخت'}));
+const e=await tx(ops,'ثبت درخواست: '+$('#nt').value.trim(),'reg');if(e){['nn','np','nt','na','nr','nd'].forEach(x=>$('#'+x).value='');$('#no').checked=false;sel=null;$('#sg').innerHTML='';toast('ثبت شد',0,e.id)}}
+function j2g(jy,jm,jd){jy+=1595;let d=-355668+365*jy+~~(jy/33)*8+~~((jy%33+3)/4)+jd+(jm<7?(jm-1)*31:(jm-7)*30+186),gy=400*~~(d/146097);d%=146097;if(d>36524){gy+=100*~~(--d/36524);d%=36524;if(d>=365)d++}gy+=4*~~(d/1461);d%=1461;if(d>365){gy+=~~((d-1)/365);d=(d-1)%365}let gd=d+1,sal=[0,31,(gy%4==0&&gy%100!=0)||gy%400==0?29:28,31,30,31,30,31,31,30,31,30,31],gm=0;while(gm<13&&gd>sal[gm])gd-=sal[gm++];return[gy,gm,gd]}
+const pd8=s=>{const m=D9(s).match(/(\d{4})\D(\d{1,2})\D(\d{1,2})/);if(!m)return null;const g=j2g(+m[1],+m[2],+m[3]);return new Date(g[0],g[1]-1,g[2]).getTime()};
+function flt(on){if(!on){RF={a:null,b:null};return render()}const a=pd8($('#r1').value),b=pd8($('#r2').value);if(a==null||b==null)return toast('تاریخ‌ها را مثل ۱۴۰۵/۰۹/۱۹ وارد کنید',1);RF={a,b:b+864e5,x:[$('#r1').value,$('#r2').value]};render()}
+function rep(){const Jr=J().filter(j=>(!RF.a||j.ct>=RF.a)&&(!RF.b||j.ct<RF.b)),cs=[...new Set(Jr.map(j=>j.c))];let st=0,pd=0,dbt=0,cr=0;
+Jr.forEach(j=>{const p=PM[j.id]||0;pd+=p;if(j.a!=null){st+=j.a;if(p>j.a)cr+=p-j.a;else if(FIN.includes(j.st))dbt+=j.a-p}});
+const R=[['مجموع کل درخواست‌ها',fa(Jr.length)],['مجموع کل مشتریان',fa(cs.length)],['مشتریان تسویه‌شده',fa(cs.filter(c=>V[c].n==0).length)],['مشتریان بدهکار',fa(cs.filter(c=>V[c].n>0).length)],['هزینه‌های تعیین‌شده',f(st)],['هزینه‌های پرداخت‌شده',f(pd)],['کل بدهی',f(dbt)],['کل بستانکاری',f(cr)],['اختلاف مالی (بدهی − بستانکاری)',f(dbt-cr)]];
+return `<h3>گزارشات</h3><div class="grid"><input id="r1" placeholder="از تاریخ ۱۴۰۵/۰۹/۰۱" value="${RF.x?RF.x[0]:''}"><input id="r2" placeholder="تا تاریخ ۱۴۰۵/۰۹/۳۰" value="${RF.x?RF.x[1]:''}"></div><div class="seg"><button class="b g" style="flex:1" onclick="flt(1)">اعمال فیلتر</button><button class="b" style="flex:1" onclick="flt(0)">پاک کردن فیلتر</button></div><div class="grid" style="margin-top:10px">${R.map(([a,b])=>`<div class="card" style="--c:var(--ln)"><div class="mu">${a}</div><b>${b}</b></div>`).join('')}</div>`}
+const COL={reg:'#2563eb',pay:'#16a34a',st:'#d9a400',edit:'#8b5cf6',restore:'#6b7280',import:'#0891b2'};
+async function lgs(q,rp,lim){const o=[];return new Promise(ok=>{db.transaction('log').objectStore('log').openCursor(null,'prev').onsuccess=e=>{const c=e.target.result;if(!c||o.length>=lim)return ok(o);const v=c.value;if((!rp||v.rp)&&(!q||(v.l+ts(v.t)).includes(q)))o.push(v);c.continue()}})}
+async function ll(q){const rp=sl==0,L=await lgs(q,rp,lq||150);$('#ll').innerHTML=L.map(e=>`<div class="lg" style="--c:${COL[e.y]||'#999'}"><b>${e.l||e.y}</b><div class="mu">${ts(e.t)}</div>${rp?(e.rp&&e.rp.length?`<button class="b" onclick="rc(${e.id})">بازگردانی این مورد</button>`:'<span class="mu">منقضی</span>'):''}</div>`).join('')||'<p class="mu">موردی نیست.</p>'}
+function rc(id){ov(`<div class="pad"><h3>بازگردانی این نقطه؟</h3><p class="mu">فقط همین مورد به حالت قبل از آن تغییر برمی‌گردد و اگر بعدش دوباره تغییر کرده باشد، تغییرهای بعدی همان مورد هم از بین می‌رود. خودِ بازگردانی هم قابل برگشت است.</p><button class="b g big" onclick="rest(${id})">بازگردانی</button><button class="b big" onclick="cl()">انصراف</button></div>`)}
+function lb(){try{return +localStorage.getItem('lb')||0}catch(e){return 0}}
+async function bk(){const o={v:1,t:Date.now()};for(const s of ST)o[s]=await getAll(s);const b=new Blob([JSON.stringify(o)],{type:'application/json'}),n='hesab-backup-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json',fl=new File([b],n,{type:'application/json'});
+try{if(navigator.canShare&&navigator.canShare({files:[fl]}))await navigator.share({files:[fl]});else throw 0}catch(e){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click()}
+try{localStorage.setItem('lb',Date.now())}catch(e){}render();toast('بکاپ آماده شد')}
+let IMP;function imp(i){const fl=i.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{try{IMP=JSON.parse(r.result);if(!ST.every(s=>Array.isArray(IMP[s])))throw'ساختار فایل نامعتبر است';ov(`<div class="pad"><h3>بازیابی کامل از فایل؟</h3><p class="mu">اطلاعات فعلی با محتوای فایل جایگزین می‌شود (${fa(IMP.job.length)} درخواست، ${fa(IMP.cus.length)} مشتری). بهتر است اول بکاپ بگیرید.</p><button class="b g big" onclick="doImp()">بازیابی</button><button class="b big" onclick="cl()">انصراف</button></div>`)}catch(e){toast('فایل نامعتبر است: '+e,1)}};r.readAsText(fl)}
+async function doImp(){try{const t=db.transaction(ST,'readwrite');ST.forEach(s=>{const os=t.objectStore(s);os.clear();IMP[s].forEach(v=>os.put(v))});t.objectStore('log').put({id:uid(),t:Date.now(),y:'import',l:'بازیابی کامل از فایل بکاپ',rp:[]});await new Promise((ok,no)=>{t.oncomplete=ok;t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)});await load();cl();render();toast('بازیابی از فایل انجام شد')}catch(e){toast('خطا: '+(e&&e.message||e),1)}}
+let PERS=null;
+function set(){const d=lb(),old=!d||Date.now()-d>7*864e5;setTimeout(()=>ll(''),0);
+return `<div class="card" style="--c:${old?'#dc2626':'#16a34a'}"><b>${d?'آخرین بکاپ: '+ts(d):'هنوز بکاپ نگرفته‌اید'}</b><div class="mu">ذخیره‌سازی ماندگار: ${PERS==null?'نامشخص':PERS?'فعال':'غیرفعال'}</div><div class="seg"><button class="b g" style="flex:1" onclick="bk()">بکاپ و ارسال</button><label class="b" style="flex:1;text-align:center;margin:0">بازیابی از فایل<input type="file" accept=".json,application/json" hidden onchange="imp(this)"></label></div></div><div class="seg tabs"><button class="b ${sl==0?'on':''}" onclick="sl=0;lq=0;render()">نقطه بازیابی</button><button class="b ${sl==1?'on':''}" onclick="sl=1;lq=0;render()">تاریخچه</button></div><input placeholder="جست‌وجو در ${sl?'تاریخچه':'نقاط بازیابی'}" oninput="ll(this.value)"><div id="ll"></div><button class="b big" onclick="lq=(lq||150)+150;ll('')">نمایش بیشتر</button>`}
+const T=[['📋','کارها',daily],['👥','مشتریان',cus],['➕','ثبت',nw],['📊','گزارشات',rep],['⚙️','تنظیمات',set]];
+function render(){const sc=$('#m').scrollTop;$('#m').innerHTML=T[tab][2]();$('#nv').innerHTML=T.map((t,k)=>`<button class="${tab==k?'on':''}" onclick="if(tab!=${k}){tab=${k};cv=0}render()"><i>${t[0]}</i>${t[1]}</button>`).join('');if(tab==0||tab==1)$('#m').scrollTop=sc}
+history.replaceState({b:1},'');history.pushState({g:1},'');
+addEventListener('popstate',()=>{if(ARM&&Date.now()-ARM<2500){ARM=0;history.back();return}history.pushState({g:1},'');if($('#ov'))cl();else if(tab){tab=0;render()}else{ARM=Date.now();toast('برای خروج یک بار دیگر برگشت را بزنید')}});
+(async()=>{try{db=await rq((()=>{const r=indexedDB.open('hesab',1);r.onupgradeneeded=()=>ST.forEach(s=>r.result.createObjectStore(s,{keyPath:'id'}));return r})());await load();
+try{PERS=await navigator.storage.persist()}catch(e){}render();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
+catch(e){$('#m').innerHTML='<div class="card" style="--c:#dc2626"><b>پایگاه داده باز نشد</b><div class="mu">'+(e&&e.message||e)+'</div></div>'}})();
 </script>
-</body></html>
+</body>
+</html>
